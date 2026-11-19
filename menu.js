@@ -17,6 +17,7 @@
       { id: 'cf',      title: 'Cloudflare',    href: 'Cloudflare 공부.html' },
       { id: 'dev',     title: 'AI 개발 흐름',   href: 'AI 개발 흐름.html' },
       { id: 'harness', title: '하네스',         href: '하네스 기초.html' },
+      { id: 'codemode', title: 'Code Mode',    href: 'Code Mode 공부.html' },
       { id: 'nlp',     title: 'NLP',           href: 'NLP 기초.html' },
     ]},
     { id: 'g-ai', title: 'AI 팁', items: [

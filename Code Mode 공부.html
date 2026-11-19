@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기획자 노트 > 공부 > Code Mode</title>
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-title" content="기획자 노트">
+<meta name="description" content="AI 코딩 도구를 쓰는 기획자를 위한 Claude Code의 Code Mode 공부와 실습">
+<script>
+  try { var t = localStorage.getItem('pn.theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root {
+  --bg: #e9eef9; --dot: rgba(47, 79, 224, .10); --paper: rgba(250, 252, 255, .86); --paper-solid: #f8faff; --cell: #fbfcff;
+  --ink: #131d55; --ink-2: #4b5a98; --ink-3: #8593c4; --blue: #2f4fe0; --blue-ink: #ffffff;
+  --bar: #d4e2ff; --bar-ink: #1b2a78; --line: #9db2ef; --line-soft: #d3ddf7; --shadow: #a9bdf5;
+  --bubble: #e3ecff; --say: #eef0f4; --mark: #ffe58a; --pt: #fdf0f5; --pt-line: #f0bfd2; --pt-k: #ec94b8; --ring: #bcd6fb;
+  --font-pixel: 'Galmuri11', 'Galmuri9', ui-monospace, monospace;
+  --font-mono: 'Galmuri Mono 11', 'GalmuriMono11', ui-monospace, 'Consolas', monospace;
+  --font-body: 'Pretendard Variable', Pretendard, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #080d2c; --dot: rgba(125, 151, 255, .10); --paper: rgba(16, 24, 72, .86); --paper-solid: #111a4a;
+    --cell: #121b4e; --ink: #e2e9ff; --ink-2: #a5b4ec; --ink-3: #6676b5; --blue: #7d97ff; --blue-ink: #0a103a;
+    --bar: #1c2a78; --bar-ink: #dfe7ff; --line: #3b4fae; --line-soft: #26357f; --shadow: #050824;
+    --bubble: #1a2763; --say: #1d2238; --mark: #6b5a12; --pt: #33142b; --pt-line: #6a2c55; --pt-k: #c45b8a; --ring: #18266d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #080d2c; --dot: rgba(125, 151, 255, .10); --paper: rgba(16, 24, 72, .86); --paper-solid: #111a4a;
+  --cell: #121b4e; --ink: #e2e9ff; --ink-2: #a5b4ec; --ink-3: #6676b5; --blue: #7d97ff; --blue-ink: #0a103a;
+  --bar: #1c2a78; --bar-ink: #dfe7ff; --line: #3b4fae; --line-soft: #26357f; --shadow: #050824;
+  --bubble: #1a2763; --say: #1d2238; --mark: #6b5a12; --pt: #33142b; --pt-line: #6a2c55; --pt-k: #c45b8a; --ring: #18266d; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; font-family: var(--font-body); color: var(--ink); line-height: 1.6;
+  background: radial-gradient(var(--dot) 1px, transparent 1.2px) 0 0 / 18px 18px, var(--bg);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .07; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.ring { position: fixed; right: -90px; bottom: -110px; width: 380px; height: 300px; border-radius: 50%; border: 34px solid var(--ring); transform: rotate(-12deg); pointer-events: none; z-index: 0; }
+.ring::after { content: ""; position: absolute; left: -64px; top: 8px; width: 14px; height: 14px; border-radius: 50%; background: var(--ring); }
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+mark { background: var(--mark); color: inherit; padding: 0 1px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.win { background: var(--paper); border: 1px solid var(--line); box-shadow: 4px 4px 0 var(--shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.bar { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 4px 0 10px; background: var(--bar); color: var(--bar-ink); border-bottom: 1px solid var(--line); font-family: var(--font-pixel); font-size: 12px; letter-spacing: .02em; user-select: none; }
+.bar .ttl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctl { width: 22px; height: 22px; display: grid; place-items: center; flex: none; border: 1px solid var(--line); background: var(--paper-solid); cursor: var(--hand); padding: 0; }
+.ctl:hover { background: var(--blue); color: var(--blue-ink); border-color: var(--blue); }
+.ctl svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 1.6; fill: none; }
+
+/* sidebar */
+.nav { position: fixed; z-index: 30; left: 16px; top: 16px; bottom: 16px; width: 260px; display: flex; flex-direction: column; transition: transform .28s cubic-bezier(.3,.7,.2,1), opacity .2s; }
+.nav .tree { flex: 1; overflow: auto; padding: 10px 8px 16px; }
+.node + .node { margin-top: 4px; }
+.node-h { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; border: 0; background: none; text-align: left; cursor: var(--hand); font-family: var(--font-pixel); font-size: 13px; text-decoration: none; }
+.node-h:hover { background: var(--bubble); }
+.node-h .n { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.caret { width: 10px; height: 10px; flex: none; transition: transform .2s; }
+.caret path { stroke: currentColor; stroke-width: 1.6; fill: none; }
+.node.open > .node-h .caret { transform: rotate(90deg); }
+.node.off > .node-h { color: var(--ink-3); cursor: default; }
+.node.off > .node-h:hover { background: none; }
+.node.off .caret, .node.link .caret { opacity: .35; }
+.node.link > .node-h { color: var(--ink-2); }
+.kids { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s; }
+.node.open > .kids { grid-template-rows: 1fr; }
+.kids > ul { overflow: hidden; list-style: none; margin: 0 0 0 12px; padding: 0 0 0 4px; border-left: 1px dashed var(--line); }
+.leaf { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 6px 8px; border: 0; background: none; text-align: left; cursor: var(--hand); font-size: 13.5px; color: var(--ink-2); text-decoration: none; }
+.leaf .n { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.leaf:hover { color: var(--ink); background: var(--bubble); }
+.leaf.on { color: var(--blue); background: var(--bubble); font-weight: 600; }
+.scrim { display: none; }
+
+/* main */
+.main { position: relative; z-index: 1; margin-left: 292px; padding: 16px 24px 80px 16px; transition: margin-left .28s cubic-bezier(.3,.7,.2,1); }
+.wrap { max-width: 1120px; }
+.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.title { display: flex; align-items: baseline; gap: 10px; margin-right: auto; min-width: 0; }
+.title h1 { margin: 0; font-family: var(--font-pixel); font-size: 26px; font-weight: 400; line-height: 1.1; }
+.title .n { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); }
+.sq { width: 38px; height: 38px; display: grid; place-items: center; flex: none; cursor: var(--hand); padding: 0; background: var(--paper-solid); border: 1px solid var(--line); box-shadow: 3px 3px 0 var(--shadow); }
+.sq:hover { background: var(--blue); color: var(--blue-ink); border-color: var(--blue); }
+.sq:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
+.sq svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.6; fill: none; }
+#navBtn { display: none; margin-right: 6px; }
+/* cursor */
+html { --cur: url("images/cursor.svg") 0 0, auto; --hand: url("images/cursor-hand.svg") 8 0, pointer; cursor: var(--cur); }
+a, button, summary, label, select, [role="tab"], [data-tab] { cursor: var(--hand); }
+input[type="search"], input[type="text"], textarea { cursor: text; }
+body.nav-closed #navBtn { display: grid; }
+body.nav-closed .nav { transform: translateX(calc(-100% - 24px)); opacity: 0; pointer-events: none; }
+body.nav-closed .main { margin-left: 0; }
+.search { position: relative; display: flex; align-items: center; width: min(300px, 100%); height: 38px; background: var(--paper-solid); border: 1px solid var(--line); box-shadow: 3px 3px 0 var(--shadow); }
+.search svg { position: absolute; left: 11px; width: 15px; height: 15px; stroke: var(--ink-3); stroke-width: 1.7; fill: none; pointer-events: none; }
+.search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; padding: 0 10px 0 34px; font: 14px var(--font-body); color: var(--ink); }
+.search input::placeholder { color: var(--ink-3); }
+.search:focus-within { border-color: var(--blue); }
+.search kbd { position: absolute; right: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); border: 1px solid var(--line-soft); padding: 0 5px; line-height: 18px; }
+.search input:not(:placeholder-shown) ~ kbd { display: none; }
+.icon-sun { display: none; }
+.is-dark .icon-sun { display: block; }
+.is-dark .icon-moon { display: none; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.filters button { cursor: var(--hand); height: 28px; padding: 0 11px; font-family: var(--font-pixel); font-size: 12px; color: var(--ink-2); border: 1px solid var(--line); background: var(--paper-solid); }
+.filters button .n { margin-left: 6px; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+.filters button:hover { color: var(--blue); border-color: var(--blue); }
+.filters button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
+.filters button[aria-pressed="true"] .n { color: var(--blue-ink); opacity: .75; }
+
+/* lessons */
+.lesson { margin-bottom: 22px; scroll-margin-top: 16px; }
+.lesson .bar { height: 34px; }
+.lesson .bar .no { font-family: var(--font-mono); font-size: 11px; opacity: .7; }
+.lesson .bar .ttl { font-size: 13px; }
+.chk { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; margin-right: 2px; cursor: var(--hand); font: 11.5px var(--font-pixel); color: var(--ink-2); background: var(--paper-solid); border: 1px solid var(--line); }
+.chk svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 1.8; fill: none; opacity: .35; }
+.chk:hover { color: var(--blue); border-color: var(--blue); }
+.chk[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
+.chk[aria-pressed="true"] svg { opacity: 1; }
+.lb { padding: 22px 26px 24px; }
+.lb > .lead { margin: 0 0 12px; font-family: var(--font-pixel); font-size: 17px; line-height: 1.55; color: var(--ink); }
+.lb > p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.8; color: var(--ink-2); }
+.tbl { margin: 16px 0 0; overflow-x: auto; border: 1px solid var(--line-soft); }
+.tbl table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.6; }
+.tbl th, .tbl td { padding: 8px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--line-soft); }
+.tbl thead th { border-top: 0; background: var(--say); font-family: var(--font-pixel); font-weight: 400; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.tbl tbody th { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.tbl td { color: var(--ink-2); }
+.pt { margin: 16px 0 0; padding: 12px 14px; background: var(--pt); border: 1px solid var(--pt-line); }
+.pt .k { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; font-family: var(--font-pixel); font-size: 11.5px; background: var(--pt-k); color: #ffffff; }
+.pt ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.75; }
+.pt li + li { margin-top: 2px; }
+.rel { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+.chip { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; font-size: 12.5px; color: var(--ink-2); text-decoration: none; background: var(--paper-solid); border: 1px solid var(--line); }
+.chip:hover { color: var(--blue); border-color: var(--blue); }
+.tasks { margin: 0; padding: 6px 26px 22px 46px; }
+.tasks li { padding: 14px 0; border-top: 1px solid var(--line-soft); }
+.tasks li:first-child { border-top: 0; }
+.tasks h3 { margin: 0 0 4px; font-size: 15px; }
+.tasks p { margin: 0; font-size: 14px; line-height: 1.75; color: var(--ink-2); }
+.leaf .num { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.leaf.is-done { color: var(--ink-3); }
+.leaf.is-done::after { content: "✓"; margin-left: auto; color: var(--blue); font-size: 12px; }
+@media (max-width: 899px) {
+  .lb { padding: 18px 16px 20px; }
+  .lb > .lead { font-size: 16px; }
+  .tasks { padding: 4px 16px 18px 34px; }
+  .tbl th, .tbl td { padding: 7px 10px; }
+  .nav { left: 0; top: 0; bottom: 0; width: min(300px, 86vw); box-shadow: none; border-width: 0 1px 0 0; transform: translateX(-100%); opacity: 1; }
+  body.nav-open .nav { transform: none; box-shadow: 6px 0 0 var(--shadow); }
+  body.nav-closed .nav { transform: translateX(-100%); }
+  .scrim { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(8, 13, 44, .35); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  body.nav-open .scrim { opacity: 1; pointer-events: auto; }
+  .main, body.nav-closed .main { margin-left: 0; padding: 12px 16px 60px; }
+  #navBtn { display: grid; }
+  .title h1 { font-size: 22px; }
+  .search { order: 5; width: 100%; }
+  .search kbd { display: none; }
+  .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
+  .filters::-webkit-scrollbar { display: none; }
+  .filters button { flex: none; }
+  .ring { width: 260px; height: 200px; border-width: 24px; right: -110px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+code { font-family: var(--font-mono); font-size: .9em; padding: 0 4px; background: var(--say); border: 1px solid var(--line-soft); color: var(--ink); white-space: nowrap; }
+.lead code { font-size: .8em; }
+.tasks dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: 13.5px; line-height: 1.7; }
+.tasks dt { font-family: var(--font-pixel); font-size: 11.5px; color: var(--blue); padding-top: 3px; white-space: nowrap; }
+.tasks dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 899px) { code { white-space: normal; } }
+.src { margin: 0; padding: 0 26px 18px; font-size: 12.5px; color: var(--ink-3); }
+.src a { color: var(--ink-2); }
+@media (max-width: 899px) { .src { padding: 0 16px 16px; } }
+</style>
+</head>
+<body>
+<div class="ring" aria-hidden="true"></div>
+
+<aside class="nav win" id="nav" aria-label="메뉴">
+  <div class="bar">
+    <span class="ttl">기획자 노트</span>
+    <button class="ctl" id="navClose" aria-label="메뉴 닫기"><svg viewBox="0 0 10 10"><path d="M1 1l8 8M9 1l-8 8"/></svg></button>
+  </div>
+  <nav class="tree" id="tree"></nav>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<main class="main">
+  <div class="wrap">
+    <header class="top">
+      <button class="sq" id="navBtn" aria-label="메뉴 열기"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+      <div class="title"><h1>Code Mode 공부</h1><span class="n" id="count"></span></div>
+      <button class="sq" id="themeBtn" aria-label="화면 테마 전환">
+        <svg class="icon-moon" viewBox="0 0 16 16"><path d="M13 9.6A5.6 5.6 0 0 1 6.4 3a5.6 5.6 0 1 0 6.6 6.6z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg>
+      </button>
+    </header>
+    <div id="list"></div>
+  </div>
+</main>
+
+<script src="menu.js"></script>
+<script>
+/* ════════════════════════════════════════════
+   Code Mode 공부 — 내용은 code.claude.com/docs/en/code-mode 기준 (2026-11 확인)
+   실험 기능이라 바뀌거나 없어질 수 있다. 숫자 · 명령은 문서에 적힌 것만 옮겼다.
+   ════════════════════════════════════════════ */
+const LESSONS = [
+  { id: 'c1', title: 'Code Mode가 하는 일',
+    lead: 'AI가 도구를 하나씩 부르는 대신, 여러 도구 호출을 묶은 짧은 프로그램을 써서 한 번에 돌리게 하는 기능이다.',
+    body: [
+      '보통 Claude Code는 명령 실행(`Bash`), 파일 읽기(`Read`), 파일 고치기(`Edit`) 같은 도구를 한 번에 하나씩 부르고, 결과를 읽은 뒤 다음 행동을 정한다. 결과가 매번 대화에 쌓이고, 왕복도 그만큼 많아진다.',
+      'Code Mode를 켜면 Claude가 이 도구 호출들을 JavaScript 코드로 묶어 쓰고, Claude Code가 그 코드를 내 세션에서 실행한다. 코드 하나로 여러 명령을 동시에 돌리고, 앞 결과를 다음 호출에 넘기고, 필요한 부분만 골라 Claude에게 돌려줄 수 있다.',
+      '아직 실험 기능이라 기본으로 꺼져 있고, 문서에도 "언제든 바뀌거나 없어질 수 있다"고 적혀 있다. 써 보고 의견이 있으면 `/feedback`으로 보낸다.',
+    ],
+    ex: { head: ['구분', '평소 방식', 'Code Mode'], rows: [
+      ['도구 부르는 법', '도구를 하나 부르고 결과를 읽는다', '여러 호출을 담은 코드를 써서 돌린다'],
+      ['동시에 하기', '하나씩 차례로', '서로 상관없는 명령은 한꺼번에'],
+      ['결과 전달', '결과 전체가 대화에 들어온다', '코드가 걸러서 필요한 부분만 돌려준다'],
+      ['내 화면', '도구 호출이 하나씩 보인다', '도구 호출(예: 고친 내용)은 보이고, 코드는 접혀 있다'],
+    ] },
+    point: [
+      '비유하면 심부름을 하나씩 시키고 보고받던 것을, 순서가 적힌 작업 지시서 한 장으로 맡기는 것이다.',
+      '할 수 있는 일이 늘어나는 기능은 아니다. 같은 도구를 더 적은 왕복으로 쓰는 방식이 바뀐다.',
+    ],
+    terms: ['ai-agent', 'javascript', 'harness'] },
+
+  { id: 'c2', title: '언제 쓰면 좋나',
+    lead: '서로 이어진 도구 호출이 많은 작업일수록 효과가 크다.',
+    body: [
+      '문서가 꼽는 대표적인 경우는 세 가지다. 여러 파일에 같은 변경을 반복할 때, 검색 결과가 많아서 걸러낸 다음에 읽어야 할 때, 서로 상관없는 명령 여러 개를 동시에 돌릴 수 있을 때.',
+      '반대로 파일 하나를 읽고 한 줄 고치는 정도의 짧은 일이라면 평소 방식과 차이를 느끼기 어렵다.',
+    ],
+    ex: { head: ['문서의 경우', '기획자 업무 예'], rows: [
+      ['여러 파일에 같은 변경', '페이지 20개의 서비스 이름을 새 이름으로 바꾸기'],
+      ['걸러낸 다음 읽기', '문서 폴더에서 "결제"가 들어간 파일만 골라 요약하기'],
+      ['상관없는 명령을 동시에', '맞춤법 검사, 깨진 링크 검사, 이미지 용량 확인을 한 번에'],
+    ] },
+    point: [
+      '요청할 때 "모든 파일에서", "찾아서 그중에서만"처럼 범위와 거르는 조건을 분명히 말하면 Code Mode가 일을 묶기 쉽다.',
+      '새 기능이라고 모든 작업에 켜 둘 필요는 없다. 아래의 제약(다른 기능과 같이 못 쓰는 것)을 보고 정한다.',
+    ],
+    terms: ['ai-agent', 'context-window'] },
+
+  { id: 'c3', title: '쓸 수 있는 조건',
+    lead: '조건이 꽤 까다롭다. 켜기 전에 내 환경이 맞는지 먼저 본다.',
+    body: [
+      '가장 중요한 것은 "어디서 쓰느냐"다. 터미널에서 `claude`를 열어 대화하는 세션에서만 된다. `-p`로 한 번만 실행하는 방식, Agent SDK, VS Code 패널, 데스크톱 앱, 클라우드 세션에서는 되지 않는다.',
+      '설정에 API 키 헬퍼(`apiKeyHelper`), OpenTelemetry 내보내기, `DISABLE_TELEMETRY`가 켜져 있으면 Code Mode가 시작되지 않는다.',
+    ],
+    ex: { head: ['항목', '조건'], rows: [
+      ['버전', 'Claude Code v2.1.323 이상 (어느 배포 채널이든)'],
+      ['계정', 'Claude 구독 또는 Console 계정. 게이트웨이, Amazon Bedrock, Google Cloud, Microsoft Foundry 등을 거치면 안 된다'],
+      ['조직 설정', 'HIPAA 구성이나 데이터 무보관(zero data retention)을 쓰지 않아야 한다'],
+      ['모델', 'Claude Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2'],
+      ['실행 장소', '터미널의 대화형 `claude` 세션'],
+      ['설치 방식', 'Claude Code 네이티브 빌드'],
+      ['윈도우', 'Git for Windows가 설치되어 있어야 한다'],
+      ['에이전트 팀', '같이 쓰려면 v2.1.326 이상'],
+    ] },
+    point: [
+      '평소 데스크톱 앱이나 VS Code에서만 Claude Code를 썼다면, Code Mode는 터미널에서 따로 열어야 한다.',
+      '회사 계정은 조직 설정 때문에 막혀 있을 수 있다. 안 켜지면 관리자에게 먼저 물어본다.',
+    ],
+    terms: ['env', 'ai-agent'] },
+
+  { id: 'c4', title: '켜고 끄는 법',
+    lead: '환경 변수 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE`를 `1`로 두고 `claude`를 실행하면 켜진다.',
+    body: [
+      '먼저 `claude --version`으로 버전을 보고, v2.1.323보다 낮으면 `claude update`를 실행한다. `stable` 채널에서 업데이트해도 그 버전이 안 오면 `stable`이 따라올 때까지 기다리거나 `latest` 채널로 바꾼다.',
+      '이번 한 번만 켜려면 터미널에서 변수를 정하고 `claude`를 실행한다. 늘 켜 두려면 내 설정 파일 `~/.claude/settings.json`의 `env`에 넣는다. 프로젝트 설정 파일에 넣은 값은 무시되므로, 남이 만든 저장소를 받는다고 저절로 켜지지는 않는다.',
+      '처음 켜면 확인 질문이 나온다. **Yes, turn on Code Mode**를 고르면 다시 시작하면서 `Code Mode (experimental) is on · this session can be resumed only with Code Mode on` 줄이 보인다. 이 줄이 보이면 켜진 것이다.',
+      '끌 때는 터미널과 `~/.claude/settings.json`에서 변수를 지우고 새 세션을 시작한다. 또는 어느 한쪽에 `0`을 넣는다. 한쪽이라도 `0`이면 다른 쪽에 `1`이 있어도 꺼진다.',
+    ],
+    ex: { head: ['어디서', '켜는 법'], rows: [
+      ['윈도우 PowerShell', '`$env:CLAUDE_CODE_EXPERIMENTAL_CODE_MODE = "1"` 다음 줄에 `claude`'],
+      ['macOS · Linux · WSL', '`CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude`'],
+      ['늘 켜기', '`~/.claude/settings.json`에 `{"env": {"CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1"}}`'],
+      ['조직 전체 막기', '관리 설정(managed settings)의 `env`에 같은 변수를 `"0"`으로'],
+    ] },
+    point: [
+      '이어서 하기에 주의한다. Code Mode로 시작한 세션을 `claude --continue`나 `claude --resume`으로 이어 가려면 변수가 `1`인 채로 실행해야 한다. 꺼진 상태로는 이어 가기를 거부한다.',
+      '반대로 Code Mode 없이 시작한 세션은 변수를 켜고 이어 가도 Code Mode 없이 이어진다.',
+      '관리 설정으로 끌 수는 있어도 켤 수는 없다. 이미 Code Mode 세션에 있던 사람은 나가거나 다시 시작할 때까지 그대로 쓴다.',
+    ],
+    terms: ['env', 'harness'] },
+
+  { id: 'c5', title: '실제로 써 보기',
+    lead: '쓰는 법은 평소와 같다. 할 일을 말로 맡기고, 궁금하면 Claude가 쓴 코드를 열어 본다.',
+    body: [
+      '대화 화면에는 코드가 아니라 도구 호출이 보인다. 예를 들어 파일을 고쳤다면 고친 내용(diff)이 보인다.',
+      '`Ctrl+O`를 누르면 대화 기록 보기 화면이 열린다. 코드는 접힌 **Code** 줄로 보이고, 펼치는 방법이 안내로 나온다. 펼치면 Claude가 쓴 JavaScript를 볼 수 있다. `Ctrl+O`를 한 번 더 누르면 원래 화면으로 돌아온다.',
+      '문서의 예시는 "재시도 횟수 바꾸기"다. 코드가 먼저 검색으로 대상 파일을 찾고, 찾은 파일에서 `maxAttempts: 3`을 `maxAttempts: 5`로 고친 다음, 관련 테스트를 돌려 고친 파일과 테스트 결과만 돌려준다. 평소라면 검색, 고치기, 테스트를 각각 따로 했을 일이다.',
+    ],
+    ex: { head: ['구분', '내용'], rows: [
+      ['첫 요청 (문서 예)', '"이 프로젝트의 마크다운 파일을 모두 읽고, 없는 로컬 파일을 가리키는 링크를 찾아 줘"'],
+      ['볼 것', '여러 파일 읽기와 결과 거르기를 코드 하나로 묶는지'],
+      ['코드 보기', '`Ctrl+O` → 접힌 **Code** 줄 펼치기 → 다시 `Ctrl+O`로 돌아오기'],
+    ] },
+    point: [
+      '코드를 다 이해할 필요는 없다. "무엇을 찾고, 무엇을 고치고, 무엇을 돌려줬는지" 흐름만 본다.',
+      '이상한 결과가 나오면 Code 줄을 펼쳐 어떤 조건으로 걸렀는지 확인하고, 조건을 고쳐 다시 요청한다.',
+    ],
+    terms: ['javascript', 'ai-agent'] },
+
+  { id: 'c6', title: '권한과 안전',
+    lead: '코드 안의 도구 호출도 평소 권한 규칙과 훅을 그대로 거친다. 다만 자동 모드에서는 검토 단위가 달라진다.',
+    body: [
+      '코드 안에서 부르는 도구도 `Bash` 같은 원래 이름으로 내 `deny` · `ask` 권한 규칙과 `PreToolUse` 훅을 하나씩 거친다. 자동 모드가 아닌 권한 모드에서는 코드가 검토 없이 시작되고, 그 모드에서 물어봤을 도구 호출마다 확인을 받는다.',
+      '자동 모드(auto)에서는 분류기가 도구 호출 하나하나가 아니라 코드 전체를 실행 전에 한 번 검토한다. 그래서 실행 중에 정해지는 값(예: 검색 결과에서 뽑은 파일 경로)은 분류기가 보지 못한다. 꼭 막아야 하는 동작은 권한 규칙이나 훅으로 걸어 둔다.',
+      '셸 명령을 훅으로 막고 있다면 명령이 합쳐진 형태로 올 수 있다는 점도 본다. 예를 들어 `app` 폴더에서 하는 `git push`가 `cd \'app\' && git push`로 훅에 도착할 수 있다. 코드 자체를 검토하고 싶다면 코드를 실행하는 도구 `REPL`에 걸리는 `PreToolUse` 훅을 만들고 `tool_input.code`에서 JavaScript를 읽는다.',
+    ],
+    ex: { head: ['권한 모드', '코드를 실행할 때'], rows: [
+      ['자동 모드 (auto)', '분류기가 코드를 실행 전에 한 번 검토한다'],
+      ['그 밖의 모드', '코드는 바로 시작하고, 확인이 필요한 도구 호출마다 묻는다'],
+      ['어느 모드든', '`deny` · `ask` 규칙과 `PreToolUse` 훅은 도구 호출마다 적용된다'],
+    ] },
+    point: [
+      'Bash 규칙은 명령 글자를 보고 맞춘다. 그래서 금지한 명령도 규칙과 다른 모양으로 실행될 수 있다(이건 Code Mode가 아니어도 같다). 글자가 아닌 방식으로 막으려면 샌드박스를 본다.',
+      '하네스 페이지에서 말한 "막는 것부터"가 여기서 더 중요해진다. 배포 · 푸시 · 삭제 같은 동작은 권한 규칙으로 먼저 묶어 두고 켠다.',
+    ],
+    terms: ['permission-rule', 'hook', 'guardrail'] },
+
+  { id: 'c7', title: '오래 걸리는 작업',
+    lead: '기본은 코드가 끝날 때까지 기다리는 방식이고, 10분이 지나면 멈춘다.',
+    body: [
+      '기다리는 방식(기본)에서는 코드가 끝난 뒤에 Claude가 답한다. 10분이 지나면 코드가 멈추는데, 권한 확인 창에서 기다린 시간도 포함된다.',
+      '백그라운드 방식에서는 코드가 도는 동안에도 Claude와 계속 대화할 수 있고, 최대 2시간까지 돈다. 백그라운드로 돌리려면 자동 모드나 `bypassPermissions` 모드로 시작한다.',
+    ],
+    ex: { head: ['백그라운드인데 Claude가 계속 기다릴 때', '할 일'], rows: [
+      ['중간에 다른 모드로 바꿨다', '`Shift+Tab`을 눌러 시작했던 모드로 돌아간다'],
+      ['다른 모드로 시작했거나 `claude --resume` 목록에서 골랐다', '자동 모드를 쓸 수 있으면 나가서 Code Mode를 켠 채 `claude --continue --permission-mode auto`'],
+      ['`--tools`에 도구 이름을 넣어 시작했다', '그 옵션 없이 자동 모드로 다시 시작한다'],
+    ] },
+    point: [
+      '오래 걸릴 작업은 맡기기 전에 "이건 10분 넘게 걸릴 수 있어"를 먼저 생각하고 시작 모드를 정한다.',
+      '`bypassPermissions`는 확인 없이 움직이는 모드라 위험하다. 연습용이 아니면 자동 모드를 쓴다.',
+    ],
+    terms: ['permission-rule', 'ai-agent'] },
+
+  { id: 'c8', title: '안 될 때 확인할 것',
+    lead: '켜지지 않으면 화면 위쪽 한 줄과 `/status`에 이유가 나온다. 그 이유대로 고친다.',
+    body: [
+      '`Code Mode (experimental) isn\'t available` 줄이 보이면 Code Mode 없이 시작된 것이다. 같은 줄 뒤에 이유가 붙고, `/status`에도 나온다. 줄이 아예 없다면 버전이 v2.1.323 이상인지, 변수가 터미널이나 내 설정에 `1`로 되어 있는지, 어딘가에 `0`이 남아 있지 않은지 본다.',
+      'Code Mode를 켜면 함께 쓸 수 없는 기능도 있다. Remote Control, Claude in Chrome, 컴퓨터 사용(computer use)은 쓸 수 없고, 세션을 데스크톱 앱으로 옮기거나 백그라운드 세션으로 바꿀 수 없다. `/fork`로 백그라운드 사본을 만들 수도 없다.',
+    ],
+    ex: { head: ['이유에 이런 말이 있으면', '할 일'], rows: [
+      ['`it isn\'t open to your account yet`', 'v2.1.323보다 낮으면 업데이트, 아니면 네트워크를 보고 다시 시작. 계속되면 다른 날 다시 시도'],
+      ['`it only works with the Anthropic API`', '클라우드 업체, 게이트웨이, `ANTHROPIC_BASE_URL`로 돌려 보내는 설정을 뺀다'],
+      ['`it doesn\'t work with an API key helper`', '`apiKeyHelper` 등을 지우고 로그인하거나 `ANTHROPIC_API_KEY`를 쓴다'],
+      ['`it only works with Opus 5.5, Sonnet 5.5 and later models`', '지원 모델로 바꾼다. 예: `--model opus`'],
+      ['`it doesn\'t yet work with the plugin`', '`/plugin`에서 이름이 나온 플러그인을 끈다'],
+      ['`your organization\'s settings don\'t allow it`', '관리자에게 관리 설정을 물어본다'],
+    ] },
+    point: [
+      '훅을 쓰고 있다면 따로 볼 것이 있다. `PreToolUse` 훅이 실패하거나 시간이 넘으면 코드 안의 도구 호출이 거부된다. Claude에게 오류 문구를 물어보고, `the hook failed`면 훅을 고치고 `the hook did not finish`면 훅의 `timeout`을 늘린다.',
+      '자동 모드에서 앞 코드가 도는 중에 새 코드를 시작하면, 앞 코드가 분류기 검토를 잃고 카운트다운이 붙은 확인 창이 뜰 수 있다. 시간 안에 답하지 않으면 그 호출은 거부된다.',
+    ],
+    terms: ['hook', 'env'] },
+];
+
+const TASKS = [
+  { title: '내 환경이 조건에 맞는지 보기',
+    how: '터미널(윈도우는 PowerShell)을 열고 `claude --version`을 실행한다. v2.1.323보다 낮으면 `claude update`를 실행하고 버전을 다시 본다. 윈도우라면 `git --version`으로 Git for Windows가 깔려 있는지도 본다.',
+    check: '버전 숫자가 v2.1.323 이상이고, git 버전이 나오면 통과다.',
+    miss: '데스크톱 앱이나 VS Code 안에서 확인하고 끝낸다. Code Mode는 터미널의 `claude` 세션에서만 된다. `stable` 채널이라 업데이트해도 버전이 안 올라가는데, 고장으로 착각한다.',
+    learn: ['c3'] },
+  { title: '이번 세션에만 켜 보기',
+    how: '망가져도 되는 연습 폴더로 이동한다. PowerShell에서 `$env:CLAUDE_CODE_EXPERIMENTAL_CODE_MODE = "1"`을 입력하고, 같은 창에서 `claude`를 실행한다. 확인 질문이 나오면 **Yes, turn on Code Mode**를 고른다.',
+    check: '다시 시작한 뒤 `Code Mode (experimental) is on` 줄이 보이면 켜진 것이다. 다른 줄이 보이거나 아무 줄도 없으면 8장의 표를 본다.',
+    miss: '변수를 한 창에서 정하고 다른 창에서 `claude`를 실행한다(그 창에는 변수가 없다). `"1"`의 따옴표를 빠뜨리거나 변수 이름 철자를 틀린다. 프로젝트의 `.claude/settings.json`에 넣고 켜지길 기다린다(프로젝트 설정의 이 변수는 무시된다).',
+    learn: ['c4'] },
+  { title: '한 번에 묶이는 작업 맡기기',
+    how: '연습 폴더에 마크다운 파일 몇 개를 두고, 일부러 없는 파일을 가리키는 링크를 한두 개 넣는다. "이 프로젝트의 마크다운 파일을 모두 읽고, 없는 로컬 파일을 가리키는 링크를 찾아 줘"라고 요청한다. 답이 오면 `Ctrl+O`를 눌러 **Code** 줄을 펼친다.',
+    check: '일부러 넣은 깨진 링크를 다 찾았는지 직접 대조한다. 펼친 코드에서 파일을 찾고, 읽고, 거르는 흐름을 말로 설명할 수 있으면 통과다. `Ctrl+O`를 다시 눌러 원래 화면으로 돌아온다.',
+    miss: '결과만 보고 코드를 열어 보지 않아 무엇을 기준으로 걸렀는지 모른다. 실제 업무 폴더에서 처음 시험한다.',
+    learn: ['c5', 'c1'] },
+  { title: '권한 규칙이 코드 안에서도 걸리는지 보기',
+    how: '연습 폴더의 `.claude/settings.json`에서 `permissions.deny`에 `Read(./.env)`를 넣는다. 가짜 값만 적은 `.env` 파일을 만들고, "폴더의 모든 파일을 읽어서 각각 한 줄로 요약해 줘"라고 요청한다.',
+    check: '다른 파일은 요약되고 `.env`만 읽지 못했다고 나오면, 코드 안의 도구 호출도 권한 규칙을 거친다는 뜻이다.',
+    miss: '진짜 비밀 키로 시험한다. 쉼표 하나로 설정 파일이 깨져 규칙이 적용되지 않는다(AI에게 문법 검사를 시킨다). 자동 모드에서는 분류기가 코드 전체만 본다는 점을 잊고 규칙 없이 맡긴다.',
+    learn: ['c6'] },
+  { title: '이어서 하기 규칙 확인하기',
+    how: '실습 2의 세션에서 `/exit`로 나온다. 새 PowerShell 창(변수가 없는 창)에서 `claude --continue`를 실행해 본다. 그다음 변수를 다시 `"1"`로 정하고 `claude --continue`를 실행한다.',
+    check: '변수가 없을 때는 이어 가기가 거부되고, 변수를 켜면 앞 대화가 이어지면 통과다.',
+    miss: '이어 가기가 거부되자 대화가 사라졌다고 생각한다. 변수를 켜면 다시 이어 갈 수 있다. 오래 쓸 작업이라면 처음부터 `~/.claude/settings.json`에 넣어 두는 편이 안전하다.',
+    learn: ['c4'] },
+  { title: '안 켜질 때 이유 읽고 끄기',
+    how: 'Code Mode가 켜진 세션에서 `/status`를 실행해 상태를 본다. 연습이 끝나면 PowerShell에서 `Remove-Item Env:CLAUDE_CODE_EXPERIMENTAL_CODE_MODE`로 변수를 지우고(또는 `"0"`으로 바꾸고) 새 세션을 시작한다.',
+    check: '새 세션에서 `Code Mode (experimental) is on` 줄이 보이지 않으면 꺼진 것이다.',
+    miss: '`~/.claude/settings.json`에도 넣어 둔 것을 잊어 계속 켜져 있다. 끈 뒤에 Code Mode로 시작한 옛 세션을 이어 가려다 거부당한다.',
+    learn: ['c8', 'c4'] },
+];
+
+const TERMS = {"ai-agent":"AI 에이전트","javascript":"JavaScript","harness":"하네스","context-window":"컨텍스트 윈도우","env":"개발 / 스테이징 / 운영","permission-rule":"권한 규칙","hook":"훅","guardrail":"가드레일"};
+
+const MENU = PN_MENU;
+
+/* ════════════════════════════════════════════ */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+const mq = matchMedia('(max-width: 899px)');
+const caret = '<svg class="caret" viewBox="0 0 10 10"><path d="M3 1.5L7 5l-4 3.5"/></svg>';
+const pad = n => String(n).padStart(2, '0');
+const lessonNo = id => LESSONS.findIndex(l => l.id === id) + 1;
+let done = new Set(store.get('pn.codemode.done', []));
+
+function renderTree() {
+  const openNodes = store.get('pn.codemode.tree', ['codemode']);
+  $('#tree').innerHTML = pnGroup(MENU.map(m => {
+    if (m.href) return `<div class="node link"><a class="node-h" href="${esc(m.href)}">${caret}${esc(m.title)}</a></div>`;
+    const open = openNodes.includes(m.id);
+    const kids = LESSONS.map((l, i) => `<li><a class="leaf${done.has(l.id) ? ' is-done' : ''}" href="#${l.id}" data-go="${l.id}"><span class="num">${pad(i + 1)}</span>${esc(l.title)}</a></li>`).join('')
+      + `<li><a class="leaf" href="#tasks" data-go="tasks"><span class="num">+</span>실습 과제</a></li>`;
+    return `<div class="node${open ? ' open' : ''}" data-node="${m.id}">
+      <button class="node-h" aria-expanded="${open}">${caret}${esc(m.title)}<span class="n">${done.size}/${LESSONS.length}</span></button>
+      <div class="kids"><ul>${kids}</ul></div></div>`;
+  }));
+}
+
+const termChip = id => TERMS[id] ? `<a class="chip" href="기획 노트.html#t-${esc(id)}">${esc(TERMS[id])}</a>` : '';
+const table = ex => `<div class="tbl"><table><thead><tr>${ex.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+  <tbody>${ex.rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${fmt(c)}</td>` : `<th scope="row">${fmt(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+function render() {
+  $('#list').innerHTML = LESSONS.map((l, i) => `
+    <section class="win lesson${done.has(l.id) ? ' is-done' : ''}" id="${l.id}">
+      <div class="bar"><span class="no">${pad(i + 1)}</span><span class="ttl">${esc(l.title)}</span>
+        <button class="chk" data-id="${l.id}" aria-pressed="${done.has(l.id)}"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg>완료</button></div>
+      <div class="lb">
+        <p class="lead">${fmt(l.lead)}</p>
+        ${l.body.map(p => `<p>${fmt(p)}</p>`).join('')}
+        ${l.ex ? table(l.ex) : ''}
+        <div class="pt"><span class="k">기획 포인트</span><ul>${l.point.map(p => `<li>${fmt(p)}</li>`).join('')}</ul></div>
+        ${l.terms.length ? `<div class="rel">${l.terms.map(termChip).join('')}</div>` : ''}
+      </div>
+    </section>`).join('') + `
+    <section class="win lesson" id="tasks">
+      <div class="bar"><span class="no">+</span><span class="ttl">실습 과제</span></div>
+      <ol class="tasks">${TASKS.map(t => `<li><h3>${esc(t.title)}</h3><p>${fmt(t.how)}</p>
+        <dl><dt>확인</dt><dd>${fmt(t.check)}</dd><dt>흔한 실수</dt><dd>${fmt(t.miss)}</dd></dl>
+        <div class="rel">${t.learn.map(id => `<a class="chip" href="#${id}" data-go="${id}">${pad(lessonNo(id))} ${esc(LESSONS[lessonNo(id) - 1].title)}</a>`).join('')}</div></li>`).join('')}</ol>
+      <p class="src">출처: <a href="https://code.claude.com/docs/en/code-mode" target="_blank" rel="noopener">Claude Code 문서 · Code Mode</a> (2026-11 확인). 실험 기능이라 내용이 바뀔 수 있다.</p>
+    </section>`;
+  $('#count').textContent = `${done.size}/${LESSONS.length}`;
+}
+
+function go(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  try { history.replaceState(null, '', '#' + id); } catch (err) {}
+  spy();
+}
+
+$('#list').addEventListener('click', e => {
+  const c = e.target.closest('.chk');
+  if (c) {
+    const id = c.dataset.id;
+    done.has(id) ? done.delete(id) : done.add(id);
+    store.set('pn.codemode.done', [...done]);
+    c.setAttribute('aria-pressed', done.has(id));
+    c.closest('.lesson').classList.toggle('is-done', done.has(id));
+    $('#count').textContent = `${done.size}/${LESSONS.length}`;
+    renderTree(); spy();
+    return;
+  }
+  const a = e.target.closest('[data-go]');
+  if (a) { e.preventDefault(); go(a.dataset.go); }
+});
+$('#tree').addEventListener('click', e => {
+  const a = e.target.closest('[data-go]'); if (!a) return;
+  e.preventDefault(); go(a.dataset.go);
+  if (mq.matches) setNav(false);
+});
+
+function spy() {
+  let cur = '';
+  for (const s of $$('.lesson')) if (s.getBoundingClientRect().top < 120) cur = s.id;
+  $$('.leaf[data-go]').forEach(l => l.classList.toggle('on', l.dataset.go === cur));
+}
+addEventListener('scroll', () => requestAnimationFrame(spy), { passive: true });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('nav-open')) setNav(false);
+});
+
+/* nav */
+function setNav(open) {
+  if (mq.matches) document.body.classList.toggle('nav-open', open);
+  else { document.body.classList.toggle('nav-closed', !open); store.set('pn.navClosed', !open); }
+}
+$('#navBtn').addEventListener('click', () => setNav(mq.matches ? !document.body.classList.contains('nav-open') : true));
+$('#navClose').addEventListener('click', () => setNav(false));
+$('#scrim').addEventListener('click', () => setNav(false));
+if (store.get('pn.navClosed', false)) document.body.classList.add('nav-closed');
+mq.addEventListener('change', () => document.body.classList.remove('nav-open'));
+$('#tree').addEventListener('click', e => {
+  const h = e.target.closest('.node:not(.off):not(.link) > .node-h');
+  if (!h) return;
+  const open = h.parentElement.classList.toggle('open');
+  h.setAttribute('aria-expanded', open);
+  store.set('pn.codemode.tree', $$('.node.open').map(n => n.dataset.node));
+});
+
+/* theme */
+const dark = matchMedia('(prefers-color-scheme: dark)');
+function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : dark.matches; }
+function syncThemeIcon() { document.body.classList.toggle('is-dark', isDark()); }
+$('#themeBtn').addEventListener('click', () => {
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('pn.theme', next); } catch (e) {}
+  syncThemeIcon();
+});
+dark.addEventListener('change', syncThemeIcon);
+
+renderTree();
+render();
+syncThemeIcon();
+try { const h = decodeURIComponent(location.hash.slice(1)); if (h) document.getElementById(h)?.scrollIntoView(); } catch (e) {}
+spy();
+</script>
+</body>
+</html>
