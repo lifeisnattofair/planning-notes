@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기획자 노트 > 공부 > Cloudflare</title>
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-title" content="기획자 노트">
+<meta name="description" content="AI 코딩 도구로 사이트를 공개하는 기획자를 위한 Cloudflare 활용법과 학습 순서">
+<script>
+  try { var t = localStorage.getItem('pn.theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root {
+  --bg: #e9eef9; --dot: rgba(47, 79, 224, .10); --paper: rgba(250, 252, 255, .86); --paper-solid: #f8faff; --cell: #fbfcff;
+  --ink: #131d55; --ink-2: #4b5a98; --ink-3: #8593c4; --blue: #2f4fe0; --blue-ink: #ffffff;
+  --bar: #d4e2ff; --bar-ink: #1b2a78; --line: #9db2ef; --line-soft: #d3ddf7; --shadow: #a9bdf5;
+  --bubble: #e3ecff; --say: #eef0f4; --mark: #ffe58a; --pt: #fdf0f5; --pt-line: #f0bfd2; --pt-k: #ec94b8; --ring: #bcd6fb;
+  --font-pixel: 'Galmuri11', 'Galmuri9', ui-monospace, monospace;
+  --font-mono: 'Galmuri Mono 11', 'GalmuriMono11', ui-monospace, 'Consolas', monospace;
+  --font-body: 'Pretendard Variable', Pretendard, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #080d2c; --dot: rgba(125, 151, 255, .10); --paper: rgba(16, 24, 72, .86); --paper-solid: #111a4a;
+    --cell: #121b4e; --ink: #e2e9ff; --ink-2: #a5b4ec; --ink-3: #6676b5; --blue: #7d97ff; --blue-ink: #0a103a;
+    --bar: #1c2a78; --bar-ink: #dfe7ff; --line: #3b4fae; --line-soft: #26357f; --shadow: #050824;
+    --bubble: #1a2763; --say: #1d2238; --mark: #6b5a12; --pt: #33142b; --pt-line: #6a2c55; --pt-k: #c45b8a; --ring: #18266d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #080d2c; --dot: rgba(125, 151, 255, .10); --paper: rgba(16, 24, 72, .86); --paper-solid: #111a4a;
+  --cell: #121b4e; --ink: #e2e9ff; --ink-2: #a5b4ec; --ink-3: #6676b5; --blue: #7d97ff; --blue-ink: #0a103a;
+  --bar: #1c2a78; --bar-ink: #dfe7ff; --line: #3b4fae; --line-soft: #26357f; --shadow: #050824;
+  --bubble: #1a2763; --say: #1d2238; --mark: #6b5a12; --pt: #33142b; --pt-line: #6a2c55; --pt-k: #c45b8a; --ring: #18266d; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; font-family: var(--font-body); color: var(--ink); line-height: 1.6;
+  background: radial-gradient(var(--dot) 1px, transparent 1.2px) 0 0 / 18px 18px, var(--bg);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .07; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.ring { position: fixed; right: -90px; bottom: -110px; width: 380px; height: 300px; border-radius: 50%; border: 34px solid var(--ring); transform: rotate(-12deg); pointer-events: none; z-index: 0; }
+.ring::after { content: ""; position: absolute; left: -64px; top: 8px; width: 14px; height: 14px; border-radius: 50%; background: var(--ring); }
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+mark { background: var(--mark); color: inherit; padding: 0 1px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.win { background: var(--paper); border: 1px solid var(--line); box-shadow: 4px 4px 0 var(--shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.bar { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 4px 0 10px; background: var(--bar); color: var(--bar-ink); border-bottom: 1px solid var(--line); font-family: var(--font-pixel); font-size: 12px; letter-spacing: .02em; user-select: none; }
+.bar .ttl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctl { width: 22px; height: 22px; display: grid; place-items: center; flex: none; border: 1px solid var(--line); background: var(--paper-solid); cursor: var(--hand); padding: 0; }
+.ctl:hover { background: var(--blue); color: var(--blue-ink); border-color: var(--blue); }
+.ctl svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 1.6; fill: none; }
+
+/* sidebar */
+.nav { position: fixed; z-index: 30; left: 16px; top: 16px; bottom: 16px; width: 260px; display: flex; flex-direction: column; transition: transform .28s cubic-bezier(.3,.7,.2,1), opacity .2s; }
+.nav .tree { flex: 1; overflow: auto; padding: 10px 8px 16px; }
+.node + .node { margin-top: 4px; }
+.node-h { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; border: 0; background: none; text-align: left; cursor: var(--hand); font-family: var(--font-pixel); font-size: 13px; text-decoration: none; }
+.node-h:hover { background: var(--bubble); }
+.node-h .n { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.caret { width: 10px; height: 10px; flex: none; transition: transform .2s; }
+.caret path { stroke: currentColor; stroke-width: 1.6; fill: none; }
+.node.open > .node-h .caret { transform: rotate(90deg); }
+.node.off > .node-h { color: var(--ink-3); cursor: default; }
+.node.off > .node-h:hover { background: none; }
+.node.off .caret, .node.link .caret { opacity: .35; }
+.node.link > .node-h { color: var(--ink-2); }
+.kids { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s; }
+.node.open > .kids { grid-template-rows: 1fr; }
+.kids > ul { overflow: hidden; list-style: none; margin: 0 0 0 12px; padding: 0 0 0 4px; border-left: 1px dashed var(--line); }
+.leaf { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 6px 8px; border: 0; background: none; text-align: left; cursor: var(--hand); font-size: 13.5px; color: var(--ink-2); text-decoration: none; }
+.leaf .n { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.leaf:hover { color: var(--ink); background: var(--bubble); }
+.leaf.on { color: var(--blue); background: var(--bubble); font-weight: 600; }
+.leaf.dim { opacity: .4; }
+.kids .grp { padding: 8px 8px 2px; font-family: var(--font-pixel); font-size: 11px; color: var(--ink-3); }
+.scrim { display: none; }
+
+/* main */
+.main { position: relative; z-index: 1; margin-left: 292px; padding: 16px 24px 80px 16px; transition: margin-left .28s cubic-bezier(.3,.7,.2,1); }
+.wrap { max-width: 1120px; }
+.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.title { display: flex; align-items: baseline; gap: 10px; margin-right: auto; min-width: 0; }
+.title h1 { margin: 0; font-family: var(--font-pixel); font-size: 26px; font-weight: 400; line-height: 1.1; }
+.title .n { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); }
+.sq { width: 38px; height: 38px; display: grid; place-items: center; flex: none; cursor: var(--hand); padding: 0; background: var(--paper-solid); border: 1px solid var(--line); box-shadow: 3px 3px 0 var(--shadow); }
+.sq:hover { background: var(--blue); color: var(--blue-ink); border-color: var(--blue); }
+.sq:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
+.sq svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.6; fill: none; }
+#navBtn { display: none; margin-right: 6px; }
+/* cursor */
+html { --cur: url("images/cursor.svg") 0 0, auto; --hand: url("images/cursor-hand.svg") 8 0, pointer; cursor: var(--cur); }
+a, button, summary, label, select, [role="tab"], [data-tab] { cursor: var(--hand); }
+input[type="search"], input[type="text"], textarea { cursor: text; }
+body.nav-closed #navBtn { display: grid; }
+body.nav-closed .nav { transform: translateX(calc(-100% - 24px)); opacity: 0; pointer-events: none; }
+body.nav-closed .main { margin-left: 0; }
+.search { position: relative; display: flex; align-items: center; width: min(300px, 100%); height: 38px; background: var(--paper-solid); border: 1px solid var(--line); box-shadow: 3px 3px 0 var(--shadow); }
+.search svg { position: absolute; left: 11px; width: 15px; height: 15px; stroke: var(--ink-3); stroke-width: 1.7; fill: none; pointer-events: none; }
+.search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; padding: 0 10px 0 34px; font: 14px var(--font-body); color: var(--ink); }
+.search input::placeholder { color: var(--ink-3); }
+.search:focus-within { border-color: var(--blue); }
+.search kbd { position: absolute; right: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); border: 1px solid var(--line-soft); padding: 0 5px; line-height: 18px; }
+.search input:not(:placeholder-shown) ~ kbd { display: none; }
+.icon-sun { display: none; }
+.is-dark .icon-sun { display: block; }
+.is-dark .icon-moon { display: none; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.filters button { cursor: var(--hand); height: 28px; padding: 0 11px; font-family: var(--font-pixel); font-size: 12px; color: var(--ink-2); border: 1px solid var(--line); background: var(--paper-solid); }
+.filters button .n { margin-left: 6px; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+.filters button:hover { color: var(--blue); border-color: var(--blue); }
+.filters button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
+.filters button[aria-pressed="true"] .n { color: var(--blue-ink); opacity: .75; }
+
+/* lessons */
+.lesson { margin-bottom: 22px; scroll-margin-top: 16px; }
+.lesson .bar { height: 34px; }
+.lesson .bar .no { font-family: var(--font-mono); font-size: 11px; opacity: .7; }
+.lesson .bar .ttl { font-size: 13px; }
+.lesson .bar .stg { font-family: var(--font-pixel); font-size: 11px; padding: 0 6px; line-height: 18px; border: 1px solid var(--line); background: var(--paper-solid); color: var(--ink-2); }
+.chk { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; margin-right: 2px; cursor: var(--hand); font: 11.5px var(--font-pixel); color: var(--ink-2); background: var(--paper-solid); border: 1px solid var(--line); }
+.chk svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 1.8; fill: none; opacity: .35; }
+.chk:hover { color: var(--blue); border-color: var(--blue); }
+.chk[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
+.chk[aria-pressed="true"] svg { opacity: 1; }
+.lb { padding: 22px 26px 24px; }
+.lb > .lead { margin: 0 0 12px; font-family: var(--font-pixel); font-size: 17px; line-height: 1.55; color: var(--ink); }
+.lb > p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.8; color: var(--ink-2); }
+.tbl { margin: 16px 0 0; overflow-x: auto; border: 1px solid var(--line-soft); }
+.tbl table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.6; }
+.tbl th, .tbl td { padding: 8px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--line-soft); }
+.tbl thead th { border-top: 0; background: var(--say); font-family: var(--font-pixel); font-weight: 400; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.tbl tbody th { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.tbl td { color: var(--ink-2); }
+.tbl code { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink); white-space: nowrap; }
+.pt { margin: 16px 0 0; padding: 12px 14px; background: var(--pt); border: 1px solid var(--pt-line); }
+.pt .k, .blk .k { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; font-family: var(--font-pixel); font-size: 11.5px; background: var(--pt-k); color: #ffffff; }
+.pt ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.75; }
+.pt li + li { margin-top: 2px; }
+.rel { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+.chip { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; font-size: 12.5px; color: var(--ink-2); text-decoration: none; background: var(--paper-solid); border: 1px solid var(--line); }
+.chip:hover { color: var(--blue); border-color: var(--blue); }
+.chip.ext::before { content: "↗"; margin-right: 4px; font-size: 11px; color: var(--ink-3); }
+
+/* commands & asks */
+.blk { margin: 16px 0 0; border: 1px solid var(--line-soft); }
+.blk > .k { margin: 10px 12px 0; }
+.blk.cmd > .k { background: var(--blue); color: var(--blue-ink); }
+.blk.ask > .k { background: var(--ink-2); color: var(--paper-solid); }
+.blk ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.blk li { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--line-soft); }
+.blk li:first-child { border-top: 0; }
+.blk .body { flex: 1; min-width: 0; }
+.blk code { display: block; font-family: var(--font-mono); font-size: 13px; color: var(--ink); white-space: pre-wrap; word-break: break-all; }
+.blk.cmd code { padding: 6px 10px; background: var(--say); border-left: 3px solid var(--blue); }
+.blk .d { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+.blk.ask .q { margin: 0; padding: 8px 12px; font-size: 14px; line-height: 1.7; color: var(--ink); background: var(--bubble); border: 1px solid var(--line-soft); border-radius: 0 10px 10px 10px; }
+.blk.pre pre { margin: 8px 12px 12px; padding: 10px 12px; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; color: var(--ink); background: var(--say); border-left: 3px solid var(--ink-3); white-space: pre-wrap; }
+.cp { flex: none; height: 24px; padding: 0 8px; font: 11px var(--font-pixel); color: var(--ink-2); background: var(--paper-solid); border: 1px solid var(--line); cursor: var(--hand); }
+.cp:hover { color: var(--blue); border-color: var(--blue); }
+.cp.ok { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
+
+/* roadmap */
+.road { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; }
+.road .st { padding: 18px 20px 20px; }
+.road .st:nth-child(even) { border-left: 1px dashed var(--line); }
+.road .st:nth-child(n+3) { border-top: 1px dashed var(--line); }
+.road .st .k { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.road h3 { margin: 2px 0 6px; font-family: var(--font-pixel); font-weight: 400; font-size: 16px; color: var(--ink); }
+.road p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+.road .gate { margin-top: 10px; padding: 8px 10px; font-size: 13px; line-height: 1.65; color: var(--ink-2); background: var(--say); }
+.road .gate b { font-family: var(--font-pixel); font-weight: 400; font-size: 11.5px; color: var(--ink); margin-right: 4px; }
+.road-note { margin: 0; padding: 12px 20px 16px; border-top: 1px solid var(--line-soft); font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+
+.tasks { margin: 0; padding: 6px 26px 22px 46px; }
+.tasks li { padding: 14px 0; border-top: 1px solid var(--line-soft); }
+.tasks li:first-child { border-top: 0; }
+.tasks h3 { margin: 0 0 4px; font-size: 15px; }
+.tasks p { margin: 0; font-size: 14px; line-height: 1.75; color: var(--ink-2); }
+.leaf .num { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.leaf.is-done { color: var(--ink-3); }
+.leaf.is-done::after { content: "✓"; margin-left: auto; color: var(--blue); font-size: 12px; }
+.none { display: none; padding: 40px 20px; text-align: center; font-family: var(--font-pixel); font-size: 14px; color: var(--ink-3); }
+.none.show { display: block; }
+@media (max-width: 899px) {
+  .lb { padding: 18px 16px 20px; }
+  .lb > .lead { font-size: 16px; }
+  .tasks { padding: 4px 16px 18px 34px; }
+  .tbl th, .tbl td { padding: 7px 10px; }
+  .road { grid-template-columns: 1fr; }
+  .road .st, .road .st:nth-child(even) { border-left: 0; border-top: 1px dashed var(--line); padding: 16px; }
+  .road .st:first-child { border-top: 0; }
+  .road-note { padding: 12px 16px 16px; }
+  .blk li { flex-wrap: wrap; }
+  .nav { left: 0; top: 0; bottom: 0; width: min(300px, 86vw); box-shadow: none; border-width: 0 1px 0 0; transform: translateX(-100%); opacity: 1; }
+  body.nav-open .nav { transform: none; box-shadow: 6px 0 0 var(--shadow); }
+  body.nav-closed .nav { transform: translateX(-100%); }
+  .scrim { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(8, 13, 44, .35); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  body.nav-open .scrim { opacity: 1; pointer-events: auto; }
+  .main, body.nav-closed .main { margin-left: 0; padding: 12px 16px 60px; }
+  #navBtn { display: grid; }
+  .title h1 { font-size: 22px; }
+  .search { order: 5; width: 100%; }
+  .search kbd { display: none; }
+  .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
+  .filters::-webkit-scrollbar { display: none; }
+  .filters button { flex: none; }
+  .ring { width: 260px; height: 200px; border-width: 24px; right: -110px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="ring" aria-hidden="true"></div>
+
+<aside class="nav win" id="nav" aria-label="메뉴">
+  <div class="bar">
+    <span class="ttl">기획자 노트</span>
+    <button class="ctl" id="navClose" aria-label="메뉴 닫기"><svg viewBox="0 0 10 10"><path d="M1 1l8 8M9 1l-8 8"/></svg></button>
+  </div>
+  <nav class="tree" id="tree"></nav>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<main class="main">
+  <div class="wrap">
+    <header class="top">
+      <button class="sq" id="navBtn" aria-label="메뉴 열기"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+      <div class="title"><h1>Cloudflare 공부</h1><span class="n" id="count"></span></div>
+      <label class="search">
+        <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4L14 14"/></svg>
+        <input id="q" type="search" placeholder="서비스, 상황 검색" autocomplete="off" aria-label="서비스, 상황 검색">
+        <kbd>/</kbd>
+      </label>
+      <button class="sq" id="themeBtn" aria-label="화면 테마 전환">
+        <svg class="icon-moon" viewBox="0 0 16 16"><path d="M13 9.6A5.6 5.6 0 0 1 6.4 3a5.6 5.6 0 1 0 6.6 6.6z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg>
+      </button>
+    </header>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+    <div class="none" id="none">찾는 내용이 없습니다</div>
+  </div>
+</main>
+
+<script src="menu.js"></script>
+<script>
+/* ════════════════════════════════════════════
+   Cloudflare 공부 — AI 코딩 도구로 사이트·프로토타입을 공개하는 기획자를 위한 Cloudflare 활용법
+   용어 정의는 IT 용어(기획 노트.html)로 링크하고, 여기서는 쓰는 법과 순서만 다룬다.
+   기능·무료 한도는 developers.cloudflare.com 기준(2026-11 확인). 한도는 바뀔 수 있으니 쓰기 전에 공식 문서를 다시 본다.
+   ════════════════════════════════════════════ */
+const STAGES = [
+  { id: 'basic', title: '이해하기' },
+  { id: 'site', title: '사이트 공개' },
+  { id: 'build', title: '기능 붙이기' },
+  { id: 'guard', title: '보호·막힐 때' },
+];
+
+const LESSONS = [
+  {
+    id: 'c1', stage: 'basic', title: 'Cloudflare가 하는 일',
+    lead: '내 사이트와 방문자 사이에 서서 주소 안내, 빠른 전달, 보안을 맡아 주는 거대한 중간 네트워크다.',
+    body: [
+      '방문자가 주소를 치면 먼저 DNS가 "이 주소는 어느 서버인지" 알려 주고, 브라우저는 그 서버에서 파일을 받아 온다. Cloudflare를 쓰면 이 길목에 Cloudflare가 끼어든다. 주소 안내(DNS)를 대신 하고, 파일은 방문자와 가까운 Cloudflare 서버가 대신 내려 주고(CDN), 이상한 요청은 중간에서 걸러 낸다(보안).',
+      '여기에 더해 서버 없이 사이트와 기능을 올리는 개발자 플랫폼(Pages, Workers, R2, D1 등)도 있다. AI 코딩 도구로 만든 프로토타입을 공개할 때 기획자가 Cloudflare를 처음 만나는 곳이 대개 이쪽이다.',
+    ],
+    ex: { head: ['역할', '하는 일', '기획자가 체감하는 순간'], rows: [
+      ['DNS', '도메인 이름을 서버 주소로 안내', '"도메인 연결해 주세요", "DNS 레코드 추가해 주세요"'],
+      ['CDN·캐시', '가까운 서버에서 파일을 대신 전달하고 잠시 보관', '페이지가 빨라진다. 대신 수정한 이미지가 바로 안 바뀌기도 한다'],
+      ['보안', 'DDoS 공격 완화, 봇 걸러 내기, HTTPS 인증서', '"사람인지 확인 중" 화면, 403 차단 화면'],
+      ['개발자 플랫폼', '정적 사이트, 서버리스 함수, 파일·데이터 저장', '프로토타입을 링크 하나로 공유, 간단한 API 만들기'],
+    ]},
+    point: [
+      '무료 플랜에도 DDoS 공격 완화(사용량 제한 없음)와 무료 HTTPS 인증서(Universal SSL)가 들어 있다. 개인 사이트나 사내 프로토타입은 대부분 무료 플랜으로 시작한다.',
+      '정의는 IT 용어의 도메인 / DNS, CDN, 캐시 항목과 같다. 이 페이지는 "그래서 Cloudflare 화면에서 무엇을 누르나"에 집중한다.',
+    ],
+    terms: ['domain-dns', 'cdn', 'cache', 'https'],
+  },
+  {
+    id: 'c2', stage: 'basic', title: '주요 서비스 지도',
+    lead: '이름이 많아 보이지만, 기획자가 처음 쓸 것은 "올리기, 기능, 저장, 막기" 네 갈래로 묶인다.',
+    body: [
+      '서비스마다 따로 가입할 필요는 없다. Cloudflare 계정 하나의 대시보드 안에 다 있고, 터미널에서는 wrangler라는 명령 도구 하나로 대부분을 다룬다.',
+      '처음에는 Pages 하나로 시작하고, 기능이 필요해지면 Workers, 저장이 필요해지면 KV·D1·R2, 공개 범위를 좁혀야 하면 Turnstile·Access 순서로 붙인다.',
+    ],
+    ex: { head: ['서비스', '한 줄 설명', '이럴 때'], rows: [
+      ['Pages', '정적 사이트 호스팅. Git 저장소 연결이나 폴더 업로드로 배포', 'HTML 프로토타입, 소개 페이지, 문서 사이트'],
+      ['Workers', '요청이 올 때마다 실행되는 서버리스 함수', '폼 제출 받기, 외부 API 대신 호출, 리다이렉트'],
+      ['KV', '키-값 저장소. 읽기가 빠르고 쓰기는 드문 데이터용', '설정값, 기능 켜고 끄기, 짧은 링크'],
+      ['D1', 'SQL로 다루는 데이터베이스', '신청 목록, 게시글처럼 표로 쌓이는 데이터'],
+      ['R2', '파일(객체) 저장소. 내려받기 트래픽 요금이 없다', '이미지, PDF, 업로드 파일'],
+      ['Turnstile', '사람인지 확인하는 위젯(CAPTCHA 대체)', '신청 폼, 댓글에 들어오는 스팸 봇 막기'],
+      ['Access (Zero Trust)', '사이트 앞에 로그인 문을 세운다', '검수용 스테이징을 팀원만 보게 하기'],
+      ['Tunnel', '내 컴퓨터·사내 서버를 포트를 열지 않고 외부에 연결', '로컬에서 띄운 데모를 잠깐 보여 주기'],
+    ]},
+    point: [
+      '서비스 이름을 외울 필요는 없다. AI에게 "Cloudflare로 이런 걸 하고 싶은데 어떤 서비스를 조합하면 되는지"를 먼저 묻고, 이 표로 답을 검산하면 된다.',
+    ],
+    terms: ['serverless', 'database', 'cloud', 'authn-authz'],
+  },
+  {
+    id: 'c3', stage: 'basic', title: '무료 범위와 주의점',
+    lead: '개인 프로젝트는 무료로 충분한 경우가 많다. 다만 "하루 한도"와 "한 달 한도"가 섞여 있으니 단위를 같이 본다.',
+    body: [
+      '아래 수치는 Cloudflare 공식 문서(developers.cloudflare.com)의 무료 플랜 기준이고 2026년 11월에 확인했다. 요금 정책은 바뀔 수 있으니, 실제로 쓰기 전에는 각 서비스의 Pricing·Limits 문서를 다시 연다.',
+      '헷갈리기 쉬운 점 하나. Pages의 정적 파일 요청은 무료·무제한이지만, Pages 안에서 돌리는 Functions(서버 기능) 요청은 Workers의 하루 무료 한도에 함께 계산된다.',
+    ],
+    ex: { head: ['서비스', '무료 한도', '단위·주의'], rows: [
+      ['Pages', '빌드 월 500회, 한 번에 1개 빌드, 사이트당 파일 20,000개, 파일 하나 25 MiB', '정적 파일 요청은 무료·무제한'],
+      ['Workers', '요청 하루 100,000건, 요청당 CPU 시간 10ms', '하루 한도는 UTC 자정(한국 시간 오전 9시)에 초기화. 넘으면 Error 1027'],
+      ['KV', '읽기 하루 100,000건, 쓰기 하루 1,000건, 저장 1 GB', '쓰기 한도가 특히 작다'],
+      ['D1', '행 읽기 하루 500만, 행 쓰기 하루 100,000, 전체 저장 5 GB', '데이터베이스 10개, 하나당 최대 500 MB'],
+      ['R2', '저장 월 10 GB, 쓰기류(Class A) 월 100만 건, 읽기류(Class B) 월 1,000만 건', '내려받기(egress) 요금 없음'],
+      ['Turnstile', '무료, 위젯 20개까지', '위젯 하나에 호스트 이름 10개까지'],
+    ]},
+    point: [
+      '프로토타입 공유 링크가 SNS에서 퍼지면 Workers 하루 한도가 먼저 찬다. 공개 범위가 넓은 페이지는 서버 기능 없이 정적 파일로만 만들 수 있는지 먼저 따진다.',
+      '"무료니까 마음껏"보다 "어디서 막히면 어떤 화면이 뜨는지"를 알아 두는 편이 실무에 쓸모 있다. 한도 초과는 장애처럼 보인다.',
+    ],
+    terms: ['traffic', 'serverless', 'incident'],
+  },
+  {
+    id: 'c4', stage: 'site', title: 'Pages로 정적 페이지 배포',
+    lead: 'HTML 파일이 든 폴더 하나만 있으면 몇 분 안에 project.pages.dev 주소로 공개할 수 있다.',
+    body: [
+      '방법은 두 가지다. GitHub 저장소를 연결해 두면 푸시할 때마다 자동으로 빌드·배포되고, 저장소 없이 폴더를 바로 올리고 싶으면 wrangler로 업로드(Direct Upload)한다. AI 코딩 도구와 일할 때는 Git 연결 쪽이 이력이 남아 안전하다.',
+      'Pages는 브랜치마다 미리보기 주소를 따로 만든다. 본 주소(project.pages.dev)는 그대로 두고, 작업 브랜치의 미리보기 링크를 검수자에게 보내면 된다. PR을 열면 그 PR만의 미리보기 링크도 생긴다.',
+    ],
+    ex: { head: ['주소', '무엇이 보이나'], rows: [
+      ['<프로젝트>.pages.dev', '운영(프로덕션) 브랜치의 최신 배포'],
+      ['<브랜치>.<프로젝트>.pages.dev', '그 브랜치의 최신 커밋. 검수 링크로 쓰기 좋다'],
+      ['<해시>.<프로젝트>.pages.dev', '배포 한 번 한 번의 고정 주소. 예전 버전을 비교할 때'],
+    ]},
+    cmd: [
+      { c: 'npx wrangler login', d: '브라우저가 열리고 Cloudflare 계정으로 로그인. 키를 복사해 붙일 필요가 없다' },
+      { c: 'npx wrangler pages deploy ./site', d: 'site 폴더를 Pages에 바로 올리기(Direct Upload). 처음이면 프로젝트 이름을 묻는다' },
+    ],
+    ask: [
+      '이 폴더를 Cloudflare Pages에 올리고 싶어. GitHub 연결 방식과 wrangler 직접 업로드 방식의 차이를 설명하고, 내가 대시보드에서 눌러야 할 것과 네가 칠 명령을 나눠서 순서대로 알려 줘.',
+      '배포 전에 공개되면 안 되는 파일(메모, .env, 개인 정보)이 폴더에 섞여 있는지 확인해 줘.',
+    ],
+    point: [
+      'GitHub Pages(Git 공부 08장)와 하는 일은 비슷하다. 브랜치별 미리보기 링크가 필요하거나, 나중에 Workers·도메인·보안 설정까지 한곳에서 다루고 싶으면 Cloudflare Pages가 편하다.',
+      '빌드가 필요 없는 순수 HTML이면 빌드 명령은 비워 두고, 출력 폴더만 지정하면 된다.',
+    ],
+    terms: ['deploy', 'env', 'git:g8', 'cicd'],
+  },
+  {
+    id: 'c5', stage: 'site', title: '도메인 연결과 DNS 레코드',
+    lead: '"도메인 연결"은 결국 DNS 화면에 레코드 몇 줄을 쓰는 일이다. 어떤 줄을 왜 쓰는지만 알면 된다.',
+    body: [
+      '도메인을 통째로 Cloudflare에 맡기려면(Full setup), Cloudflare에 사이트를 추가한 뒤 받은 네임서버 두 개를 도메인을 산 곳(가비아, 후이즈 등)의 네임서버 설정에 그대로 바꿔 넣는다. 반영까지 최대 24시간이 걸릴 수 있고, 도메인 구입처에서 DNSSEC를 켜 두었다면 먼저 끈다.',
+      'Pages에 내 도메인을 붙일 때, example.com 같은 루트 도메인은 그 도메인이 같은 Cloudflare 계정에 올라와 있어야 한다. www.example.com 같은 하위 도메인은 Cloudflare로 옮기지 않아도 기존 DNS에서 CNAME으로 <프로젝트>.pages.dev를 가리키면 된다.',
+    ],
+    ex: { head: ['레코드', '뜻', '언제 쓰나'], rows: [
+      ['A / AAAA', '도메인 → 서버 IP 주소(IPv4 / IPv6)', '내 서버가 따로 있을 때'],
+      ['CNAME', '도메인 → 다른 도메인 이름', 'www를 pages.dev나 다른 서비스 주소로 보낼 때'],
+      ['MX', '이 도메인의 메일을 받을 서버', '회사 메일. 네임서버를 옮길 때 빠지면 메일이 끊긴다'],
+      ['TXT', '아무 문자열. 소유 확인, 메일 인증(SPF 등)', '구글·메일 서비스가 "이 값을 넣어 주세요"라고 할 때'],
+      ['주황 구름 (Proxied)', '요청이 Cloudflare를 거친다. 캐시·DDoS 보호·보안 규칙 적용', '웹사이트 주소의 기본값'],
+      ['회색 구름 (DNS only)', 'Cloudflare는 주소만 알려 주고 트래픽은 거치지 않는다', '메일 서버, Cloudflare를 거치면 안 되는 서비스'],
+    ]},
+    ask: [
+      '지금 도메인 구입처에 있는 DNS 레코드 캡처를 줄게. Cloudflare로 네임서버를 옮기기 전에, Cloudflare DNS 화면에 같은 레코드가 다 있는지 하나씩 비교해 줘. 특히 MX와 TXT.',
+      'Pages 프로젝트에 www 하위 도메인을 연결하려고 해. 필요한 레코드 종류, 이름, 값을 표로 알려 줘.',
+    ],
+    point: [
+      '네임서버를 옮기는 순간부터 DNS의 주인은 Cloudflare다. 옮기기 전에 기존 레코드 목록을 캡처해 두면 메일이 끊기는 사고를 막을 수 있다.',
+      '오픈 일정이 있으면 도메인 작업은 최소 하루 전에 끝낸다. DNS 반영은 바로 되기도 하지만 늦으면 하루가 걸린다.',
+    ],
+    terms: ['domain-dns', 'url', 'cdn'],
+  },
+  {
+    id: 'c6', stage: 'site', title: 'HTTPS와 SSL 모드',
+    lead: 'Cloudflare를 쓰면 HTTPS 인증서는 무료로 자동 발급된다. 헷갈리는 건 "Cloudflare와 내 서버 사이"를 어떻게 할지 정하는 SSL 모드다.',
+    body: [
+      '연결은 두 구간이다. 방문자 ↔ Cloudflare, 그리고 Cloudflare ↔ 내 서버(원 서버). 앞 구간은 Universal SSL 인증서로 무료 HTTPS가 된다. SSL 모드는 뒤 구간을 정하는 설정이라, Cloudflare 뒤에 내 서버가 따로 있을 때 의미가 있다.',
+      '가장 흔한 사고는 "리디렉션이 너무 많습니다(ERR_TOO_MANY_REDIRECTS)"다. Flexible 모드는 Cloudflare가 내 서버에 HTTP로 접속하는데, 내 서버가 "HTTP로 오면 HTTPS로 가라"고 돌려보내면 끝없이 돌게 된다.',
+    ],
+    ex: { head: ['모드', 'Cloudflare ↔ 내 서버', '언제'], rows: [
+      ['Off', '암호화 없음', '쓰지 않는다'],
+      ['Flexible', 'HTTP (암호화 안 됨)', '내 서버에 인증서가 아예 없을 때만. 리디렉션 루프 주의'],
+      ['Full', 'HTTPS, 인증서 검증은 안 함', '내 서버에 자체 서명 인증서가 있을 때'],
+      ['Full (strict)', 'HTTPS, 인증서까지 검증', '권장. 내 서버에 유효한 인증서가 있을 때'],
+    ]},
+    ask: [
+      '사이트가 ERR_TOO_MANY_REDIRECTS로 안 열려. Cloudflare SSL 모드와 내 서버의 HTTPS 리디렉션 설정 중 어디가 원인인지 확인할 순서를 알려 줘. 설정 변경은 내가 확인한 뒤에.',
+    ],
+    point: [
+      '리디렉션 루프를 푸는 방법은 셋이다. 내 서버의 HTTPS 강제 이동을 끄거나, 모드를 Full / Full (strict)로 올리거나, HTTPS 강제는 Cloudflare 쪽에서 한다.',
+      'Pages·Workers만으로 만든 사이트는 뒤에 따로 둔 서버가 없어서 이 고민을 할 일이 거의 없다. 이 장은 기존 서버에 Cloudflare를 앞에 세울 때 다시 본다.',
+    ],
+    terms: ['https', 'encryption', 'status-code'],
+  },
+  {
+    id: 'c7', stage: 'site', title: '수정했는데 안 보일 때 (캐시)',
+    lead: '배포는 됐는데 화면이 그대로라면, 열에 아홉은 어딘가에 남은 예전 파일(캐시)을 보고 있는 것이다.',
+    body: [
+      '캐시는 두 군데에 있다. 내 브라우저, 그리고 Cloudflare의 서버. Cloudflare는 기본 설정에서 HTML과 JSON은 캐시하지 않고, CSS·JS·이미지·PDF처럼 정해진 확장자의 파일만 캐시한다. 그래서 "문구는 바뀌었는데 CSS나 이미지만 예전 것" 같은 상황이 자주 생긴다.',
+      '좁은 범위부터 확인한다. 강력 새로고침 → 시크릿 창 → 휴대폰 데이터망 순서로 봐서 나만 그런지 모두 그런지 가른다. 모두 그렇다면 Cloudflare 대시보드의 캐시 비우기(Purge Cache)에서 바뀐 파일 주소만 골라 비운다.',
+    ],
+    ex: { head: ['방법', '하는 일', '주의'], rows: [
+      ['강력 새로고침 (Ctrl+Shift+R)', '내 브라우저 캐시만 무시하고 다시 받기', '남의 화면은 그대로다'],
+      ['URL로 비우기 (Custom Purge)', '지정한 파일만 Cloudflare 캐시에서 지운다', '무료 플랜 가능. 가장 먼저 쓸 방법'],
+      ['전체 비우기 (Purge Everything)', '그 도메인 캐시를 몽땅 지운다', '무료 플랜 가능. 잠시 원 서버로 요청이 몰린다'],
+      ['개발 모드 (Development Mode)', '3시간 동안 Cloudflare 캐시를 쓰지 않는다', '이미 쌓인 캐시를 지우지는 않는다. 작업 중일 때만'],
+      ['파일 이름에 버전 붙이기', 'style.css?v=2처럼 주소를 바꿔 새 파일로 인식시킨다', '캐시를 비울 필요 자체를 줄인다'],
+    ]},
+    ask: [
+      'CSS를 고쳐 배포했는데 화면이 그대로야. 브라우저 캐시인지 Cloudflare 캐시인지 가르는 확인 순서를 알려 주고, Cloudflare라면 어떤 파일 주소를 비우면 되는지 목록으로 줘.',
+      '앞으로 CSS·JS를 고칠 때마다 파일 주소 끝에 버전(?v=날짜)을 붙여 줘.',
+    ],
+    point: [
+      '"수정이 안 됐어요" 보고를 받으면 먼저 "시크릿 창에서도 그런가요?"를 묻는다. 이 한 질문이 개발자와의 왕복을 크게 줄인다.',
+      '개발 모드는 3시간이 지나면 저절로 꺼진다. 오래 캐시를 피해야 하면 캐시 규칙(Cache Rules)으로 따로 설정한다.',
+    ],
+    terms: ['cache', 'cdn', 'deploy'],
+  },
+  {
+    id: 'c8', stage: 'build', title: 'Workers로 간단한 API 만들기',
+    lead: '요청이 들어올 때만 실행되는 작은 함수다. 서버를 빌리지 않고도 "폼을 받는 주소" 하나쯤은 만들 수 있다.',
+    body: [
+      'Worker는 요청(request)을 받아 응답(response)을 돌려주는 함수 하나로 시작한다. 배포하면 <이름>.<내 서브도메인>.workers.dev 주소가 생기고, 실제 서비스에 쓸 때는 내 도메인의 경로나 커스텀 도메인에 붙이는 것이 권장된다.',
+      '기획자가 Workers를 쓰는 흔한 경우는 셋이다. 정적 페이지의 신청 폼을 받아 저장하기, 외부 API 키를 브라우저에 노출하지 않고 대신 호출해 주기(프록시), 예전 주소를 새 주소로 보내는 리다이렉트.',
+    ],
+    pre: `export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/hello') {
+      return Response.json({ message: '안녕하세요', time: new Date().toISOString() });
+    }
+    return new Response('Not found', { status: 404 });
+  },
+};`,
+    cmd: [
+      { c: 'npx wrangler init my-api', d: '새 Worker 프로젝트 만들기. 질문에 답하면 기본 파일과 설정 파일(wrangler.jsonc)이 생긴다' },
+      { c: 'npx wrangler dev', d: '내 컴퓨터에서 실행해 보기. 배포 전에 주소를 열어 응답을 확인한다' },
+      { c: 'npx wrangler deploy', d: 'Cloudflare에 배포. 끝나면 workers.dev 주소가 출력된다' },
+    ],
+    ask: [
+      '정적 페이지의 신청 폼(이름, 이메일)을 받는 Worker를 만들어 줘. 먼저 요청·응답 형식과 실패했을 때 돌려줄 메시지를 표로 보여 주고, 내가 확인하면 코드를 써.',
+      '배포 전에 wrangler dev로 띄워서 성공 요청과 잘못된 요청 각각의 응답을 보여 줘.',
+    ],
+    point: [
+      '무료 플랜은 요청당 CPU 시간이 10ms다. 이미지 변환이나 큰 계산처럼 무거운 일보다, 받아서 저장하고 넘겨주는 가벼운 일에 맞는다.',
+      'API 명세를 먼저 정하고 코드를 시킨다. "무엇을 받고, 무엇을 돌려주고, 실패하면 뭐라고 하나" 세 줄이 기획자가 쓸 몫이다.',
+    ],
+    terms: ['serverless', 'api', 'endpoint', 'json'],
+  },
+  {
+    id: 'c9', stage: 'build', title: '저장소 고르기: KV·D1·R2',
+    lead: '저장할 것이 "설정값"이면 KV, "표로 쌓이는 기록"이면 D1, "파일"이면 R2. 이 한 줄로 대부분 정해진다.',
+    body: [
+      'Worker는 바인딩(binding)이라는 연결 설정으로 저장소를 쓴다. 설정 파일(wrangler.jsonc)에 "이 Worker는 이 데이터베이스를 DB라는 이름으로 쓴다"처럼 적어 두면, 코드에서 env.DB로 꺼내 쓴다. 키나 주소를 코드에 적지 않아도 된다.',
+      'KV는 전 세계에 복사해 두고 빠르게 읽는 구조라, 쓴 내용이 다른 지역에 보이기까지 60초 이상 걸릴 수 있다. 방금 저장한 값을 바로 다시 읽어야 하는 신청·결제 같은 데이터에는 D1이 맞다.',
+    ],
+    ex: { head: ['저장소', '맞는 데이터', '안 맞는 데이터'], rows: [
+      ['KV', '설정값, 기능 켜고 끄기, 짧은 링크 → 원래 주소', '자주 바뀌는 값, 방금 쓴 값을 바로 읽어야 하는 것'],
+      ['D1', '신청자 목록, 게시글, 투표 결과처럼 행이 쌓이는 것', '이미지·동영상 같은 큰 파일'],
+      ['R2', '이미지, PDF, 사용자가 올린 파일', '검색·정렬이 필요한 목록 데이터'],
+    ]},
+    cmd: [
+      { c: 'npx wrangler d1 create my-db', d: 'D1 데이터베이스 만들기. 출력된 설정 조각을 wrangler.jsonc에 붙인다' },
+      { c: 'npx wrangler kv namespace create MY_KV', d: 'KV 저장 공간 만들기' },
+      { c: 'npx wrangler r2 bucket create my-files', d: 'R2 버킷(파일 보관함) 만들기' },
+    ],
+    ask: [
+      '신청 폼 데이터를 저장하려고 해. KV, D1, R2 중 무엇이 맞는지 이유와 함께 골라 주고, D1이면 테이블 구조(컬럼, 타입, 필수 여부)를 표로 먼저 보여 줘.',
+    ],
+    point: [
+      '저장소를 고르는 건 기술 선택이기 전에 데이터 정의다. 어떤 항목을, 얼마나 자주 쓰고 읽는지 적어 주면 AI의 선택도 정확해진다.',
+      '개인 정보가 들어가는 데이터라면 저장 전에 보관 기간과 삭제 방법부터 정한다. 무료 프로토타입이라도 실제 사람의 이메일을 모으면 실제 개인 정보다.',
+    ],
+    terms: ['database', 'schema', 'masking'],
+  },
+  {
+    id: 'c10', stage: 'build', title: 'AI에게 Cloudflare 맡기기',
+    lead: 'AI가 명령을 치게 두되, 키와 권한은 사람이 쥔다. 로그인은 브라우저로, 비밀값은 secret으로, 토큰은 최소 권한으로.',
+    body: [
+      '내 컴퓨터에서 AI가 wrangler를 쓸 때는 npx wrangler login으로 브라우저 로그인을 하면 된다. API 토큰을 만들어 채팅창에 붙여 넣을 필요가 없다. 토큰이 필요한 건 GitHub Actions 같은 자동 배포 환경이고, 이때는 CLOUDFLARE_API_TOKEN이라는 이름의 비밀값(Secret)으로 넣는다.',
+      '토큰은 대시보드의 API 토큰 화면에서 직접 만든다. "Edit Cloudflare Workers" 같은 템플릿에서 시작해, 권한은 필요한 것만, 적용 범위는 특정 계정·특정 도메인(zone)으로 좁힌다. 모든 권한이 열린 Global API Key는 AI 작업에 쓰지 않는다.',
+    ],
+    ex: { head: ['비밀값', '어디에 두나', '두면 안 되는 곳'], rows: [
+      ['운영 비밀값 (외부 API 키 등)', 'Cloudflare에 저장 (npx wrangler secret put 이름)', '코드, wrangler.jsonc의 vars, 채팅창'],
+      ['로컬 실행용 비밀값', '.dev.vars 파일 (설정 파일 옆)', 'Git 커밋. .gitignore에 꼭 넣는다'],
+      ['자동 배포용 API 토큰', 'GitHub 저장소 Secrets의 CLOUDFLARE_API_TOKEN', '워크플로 파일 본문, README'],
+    ]},
+    cmd: [
+      { c: 'npx wrangler secret put OPENAI_API_KEY', d: '실행하면 값을 입력하라고 묻는다. 화면에 키를 직접 타이핑하는 건 사람이 한다' },
+      { c: 'npx wrangler whoami', d: '지금 어떤 계정으로 로그인돼 있는지 확인. 회사 계정과 개인 계정이 헷갈릴 때' },
+    ],
+    pre: `## Cloudflare 작업 규칙
+- 배포(wrangler deploy, pages deploy) 전에 무엇이 어디로 올라가는지 요약하고 내 확인을 받아.
+- API 키·토큰은 코드나 wrangler.jsonc에 쓰지 말고 secret put을 쓰도록 안내만 해. 값은 내가 입력할게.
+- .dev.vars, .env는 커밋하지 마. .gitignore에 있는지 먼저 확인해.
+- DNS 레코드, SSL 모드, 보안 규칙 변경은 대시보드에서 내가 한다. 바꿀 내용을 표로만 정리해 줘.
+- 유료 기능이나 무료 한도를 넘길 수 있는 설정이면 먼저 말해.`,
+    ask: [
+      '이 Worker에 필요한 비밀값 목록을 뽑고, 각각 secret put으로 넣을지 .dev.vars로 둘지 표로 정리해 줘. 값은 쓰지 마.',
+      'GitHub Actions로 Pages 배포를 자동화하고 싶어. 필요한 API 토큰 권한을 최소로 골라 주고, 대시보드에서 토큰을 만들 때 내가 고를 항목을 순서대로 알려 줘.',
+    ],
+    point: [
+      'DNS·SSL·보안 규칙은 잘못 건드리면 사이트 전체나 회사 메일이 멈춘다. AI에게는 "바꿀 내용 정리"까지만 맡기고, 누르는 건 사람이 한다.',
+      '토큰이 채팅이나 커밋에 한 번이라도 노출됐다면 바로 대시보드에서 폐기(Roll/Delete)하고 새로 만든다.',
+    ],
+    terms: ['token', 'permission-rule', 'harness', 'cicd'],
+  },
+  {
+    id: 'c11', stage: 'guard', title: '봇 막기: Turnstile 외',
+    lead: '신청 폼에 스팸이 쏟아지면 Turnstile을, 사이트 전체에 봇이 몰리면 Bot Fight Mode를 떠올린다.',
+    body: [
+      'Turnstile은 "나는 로봇이 아닙니다" 같은 확인 위젯이다. 대부분의 사람은 아무것도 누르지 않고 통과하고, 의심스러운 요청만 추가 확인을 받는다. 무료로 위젯 20개까지 쓸 수 있다. 위젯은 화면에 붙이는 것과 별개로, 서버(Worker) 쪽에서 받은 토큰을 Cloudflare에 검증 요청해야 실제로 막힌다.',
+      'Bot Fight Mode는 도메인 전체에 켜는 무료 봇 차단 스위치다. 간편한 대신 예외를 둘 수 없다. 보안 규칙(WAF 사용자 지정 규칙)으로도 건너뛸 수 없어서, 내가 쓰는 자동화 도구나 외부 서비스의 웹훅까지 막히는 일이 생긴다.',
+    ],
+    ex: { head: ['상황', '먼저 볼 것'], rows: [
+      ['신청 폼에 가짜 제출이 하루 수백 건', 'Turnstile 위젯 + Worker에서 토큰 검증'],
+      ['사이트 전체에 이상한 트래픽', 'Bot Fight Mode, 보안 이벤트 기록'],
+      ['결제사·외부 서비스 웹훅이 갑자기 실패', 'Bot Fight Mode가 켜져 있는지. 켜져 있으면 끄거나 대안을 검토'],
+      ['모니터링 도구가 "사람 확인" 화면에 막힘', '같은 원인. 차단 기록에서 그 요청을 찾는다'],
+    ]},
+    ask: [
+      '신청 폼에 Turnstile을 붙여 줘. 화면 위젯과 Worker에서의 토큰 검증을 둘 다 넣고, 검증 실패 시 사용자에게 보여 줄 문구도 제안해 줘.',
+    ],
+    point: [
+      '봇 차단은 "사람 사용자 불편"과 맞바꾸는 설정이다. 켜기 전에 우리 서비스에 정상적으로 들어오는 자동 요청(웹훅, 모니터링, 검색 엔진)이 무엇인지 목록부터 만든다.',
+    ],
+    terms: ['webhook', 'traffic', 'seo'],
+  },
+  {
+    id: 'c12', stage: 'guard', title: '접근 제한: Access와 Tunnel',
+    lead: '"팀원만 보게 해 주세요"는 Access로, "내 컴퓨터에서 띄운 걸 잠깐 보여 주세요"는 Tunnel로 해결한다.',
+    body: [
+      'Access는 Cloudflare Zero Trust의 기능으로, 사이트 앞에 로그인 문을 하나 세운다. 정책으로 "회사 이메일 도메인만", "이 사람들만"처럼 들어올 수 있는 사람을 정한다. 검수용 스테이징, 사내 대시보드, 공개 전 프로토타입에 맞다.',
+      'Tunnel은 cloudflared라는 작은 프로그램이 내 컴퓨터에서 Cloudflare로 바깥 방향 연결만 맺어, 공유기·방화벽 포트를 열지 않고 로컬 서버를 외부에 보여 주는 방법이다. 계정 없이 쓰는 Quick Tunnel은 trycloudflare.com 아래 임의 주소를 만들어 주는데, 테스트용이라 가용성 보장이 없고 실행할 때마다 주소가 바뀐다.',
+    ],
+    cmd: [
+      { c: 'cloudflared tunnel --url http://localhost:3000', d: 'Quick Tunnel. 내 컴퓨터 3000번 포트에서 띄운 화면을 임시 주소로 공개. 창을 닫으면 끝난다' },
+    ],
+    ask: [
+      '스테이징 사이트를 회사 이메일 주소를 가진 사람만 보게 하고 싶어. Cloudflare Access로 할 때 정책을 어떻게 잡으면 되는지, 대시보드에서 내가 할 일을 순서대로 알려 줘.',
+      '로컬에서 띄운 프로토타입을 회의 동안만 외부에 보여 주고 싶어. Quick Tunnel을 쓸 때 주의할 점(누가 볼 수 있는지, 언제 꺼지는지)을 먼저 알려 주고 실행해.',
+    ],
+    point: [
+      'Quick Tunnel 주소는 아는 사람 누구나 열 수 있다. 회의가 끝나면 바로 끄고, 실제 데이터가 연결된 화면은 띄우지 않는다.',
+      '"링크만 모르면 안전하다"는 보호가 아니다. 공개 전 화면이 검색이나 메신저 미리보기로 새는 일은 흔하다. 공개 범위를 정해야 하는 화면은 Access를 건다.',
+    ],
+    terms: ['authn-authz', 'sso', 'env', 'client-server'],
+  },
+  {
+    id: 'c13', stage: 'guard', title: '403·에러 화면 읽는 법',
+    lead: 'Cloudflare 에러 화면에는 번호와 Ray ID가 있다. 이 두 개를 캡처해 넘기면 원인 찾기가 절반으로 준다.',
+    body: [
+      '먼저 누가 막았는지 가른다. 화면에 Cloudflare 로고와 Error 1xxx 번호, Ray ID가 보이면 Cloudflare가 응답한 것이다. 평범한 403이나 404만 보이면 Cloudflare 뒤의 내 서버나 앱이 응답한 것일 가능성이 크다.',
+      'Ray ID는 그 요청 하나에 붙은 추적 번호다. 대시보드의 보안 이벤트 기록에서 Ray ID로 검색하면 어떤 규칙이 막았는지 나온다. "접속이 안 돼요"라는 제보에는 캡처와 시간, Ray ID를 같이 받는다.',
+    ],
+    ex: { head: ['화면', '뜻', '먼저 볼 것'], rows: [
+      ['Error 1020 Access denied (403)', 'Cloudflare 쪽 차단 규칙에 걸렸다', '보안 이벤트에서 Ray ID 검색'],
+      ['"사람인지 확인 중" 화면', '봇 의심으로 확인(Challenge)을 요구했다', 'Bot Fight Mode, 보안 규칙'],
+      ['Error 1027', 'Workers 무료 플랜 하루 요청 한도 초과', 'UTC 자정(오전 9시) 초기화를 기다리거나 유료 전환 검토'],
+      ['ERR_TOO_MANY_REDIRECTS', 'HTTPS 리디렉션이 돌고 있다', 'SSL 모드와 원 서버 리디렉션 (06장)'],
+      ['로고 없는 403 / 404', '내 서버나 앱이 거절했다', '앱 권한 설정, 파일 경로, 배포 상태'],
+    ]},
+    ask: [
+      '이 에러 화면 캡처를 보고, Cloudflare가 막은 건지 원 서버가 막은 건지 먼저 판단해 줘. Cloudflare라면 대시보드 어디서 무엇을 확인할지 순서대로 알려 줘. 설정 변경은 하지 마.',
+    ],
+    point: [
+      '차단 규칙을 "일단 끄기"로 풀지 않는다. 누구의 어떤 요청이 막혔는지 확인한 뒤, 그 요청만 통과시키는 쪽으로 좁힌다.',
+      '에러 번호는 직접 검색하는 편이 빠르다. "cloudflare error 1020"처럼 번호로 찾으면 공식 문서의 해당 페이지가 먼저 나온다.',
+    ],
+    terms: ['status-code', 'incident', 'authn-authz'],
+  },
+];
+
+const ROAD = [
+  { id: 'basic', k: 'STEP 1 · 1주', title: '이해하기', goal: 'Cloudflare가 길목에서 무엇을 하는지, 무료로 어디까지 되는지 안다.',
+    learn: ['c1', 'c2', 'c3'], gate: '"이 기능엔 어떤 서비스를 쓰고, 무료 한도는 어디서 막히나"를 한 문장으로 말할 수 있다.' },
+  { id: 'site', k: 'STEP 2 · 1~2주', title: '사이트 공개', goal: '정적 페이지를 Pages로 올리고, 내 도메인을 붙이고, 캐시를 다룬다.',
+    learn: ['c4', 'c5', 'c6', 'c7'], gate: '내 도메인으로 페이지가 열리고, 수정이 안 보일 때 원인을 스스로 가려 봤다.' },
+  { id: 'build', k: 'STEP 3 · 2~3주', title: '기능 붙이기', goal: 'Workers로 작은 API를 만들고, 알맞은 저장소에 데이터를 남긴다.',
+    learn: ['c8', 'c9', 'c10'], gate: 'AI가 만든 Worker를 키 노출 없이 배포했고, 비밀값이 어디에 있는지 설명할 수 있다.' },
+  { id: 'guard', k: 'STEP 4 · 실무', title: '보호·막힐 때', goal: '봇과 공개 범위를 관리하고, 에러 화면을 읽어 원인을 좁힌다.',
+    learn: ['c11', 'c12', 'c13'], gate: '검수 페이지에 접근 제한을 걸어 봤고, 403 화면을 보고 누가 막았는지 가를 수 있다.' },
+];
+
+const TASKS = [
+  { title: '정적 페이지를 Pages로 배포하기', how: 'HTML 한 장(자기소개나 프로토타입)을 GitHub 저장소에 올리고 Cloudflare Pages에 연결한다. 작업 브랜치를 하나 만들어 문구를 고친 뒤, 브랜치 미리보기 주소와 본 주소가 어떻게 다른지 확인한다.', learn: ['c4'] },
+  { title: '내 도메인 연결하기', how: '갖고 있는 도메인의 하위 도메인(예: note.내도메인)을 CNAME으로 pages.dev에 연결한다. HTTPS 자물쇠가 뜨는지, 레코드가 주황 구름인지 회색 구름인지 확인한다.', learn: ['c5', 'c6'] },
+  { title: '캐시 일부러 겪어 보기', how: 'CSS 색 하나를 바꿔 배포하고, 일반 새로고침·강력 새로고침·시크릿 창에서 각각 어떻게 보이는지 기록한다. 그다음 파일 주소에 ?v=2를 붙여 다시 배포해 차이를 본다.', learn: ['c7'] },
+  { title: 'Workers로 간단한 API 만들기', how: 'AI에게 /api/hello에 JSON을 돌려주는 Worker를 만들게 하고, wrangler dev로 확인한 뒤 배포한다. 외부 API 키가 필요한 기능을 하나 붙인다면 secret put으로 넣고, 코드와 커밋에 키가 없는지 확인한다.', learn: ['c8', 'c10'] },
+  { title: '접근 제한 걸기', how: '검수용 페이지 하나에 Access를 걸어 내 이메일만 들어오게 한다. 다른 이메일로 열었을 때 어떤 화면이 뜨는지 확인하고, 신청 폼이 있다면 Turnstile을 붙여 본다.', learn: ['c11', 'c12'] },
+];
+
+const TERMS = {
+  'domain-dns': '도메인 / DNS', 'https': 'HTTP / HTTPS', 'cdn': 'CDN', 'cache': '캐시', 'url': 'URL · 쿼리 파라미터',
+  'serverless': '서버리스', 'cloud': '클라우드', 'database': '데이터베이스 / SQL', 'schema': '스키마 / ERD',
+  'deploy': '배포 / 릴리즈', 'env': '개발 / 스테이징 / 운영', 'cicd': 'CI / CD', 'traffic': '트래픽 / 부하', 'incident': '장애 / SLA',
+  'api': 'API', 'endpoint': '엔드포인트', 'json': 'JSON', 'webhook': '웹훅', 'seo': 'SEO', 'client-server': '클라이언트 / 서버',
+  'status-code': '상태 코드', 'encryption': '암호화 / 해시', 'masking': '마스킹 / 비식별화',
+  'authn-authz': '인증 / 인가', 'sso': 'SSO', 'token': '토큰 / JWT', 'permission-rule': '권한 규칙', 'harness': '하네스',
+  'git:g8': 'GitHub Pages로 배포하기 (Git 공부)',
+};
+
+const MENU = PN_MENU;
+
+/* ════════════════════════════════════════════ */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const mq = matchMedia('(max-width: 899px)');
+const caret = '<svg class="caret" viewBox="0 0 10 10"><path d="M3 1.5L7 5l-4 3.5"/></svg>';
+const pad = n => String(n).padStart(2, '0');
+const lessonNo = id => LESSONS.findIndex(l => l.id === id) + 1;
+const stageName = id => (STAGES.find(s => s.id === id) || {}).title || '';
+let done = new Set(store.get('pn.cf.done', []));
+let stage = 'all';
+let query = '';
+
+function hl(text, q) {
+  if (!q) return esc(text);
+  return String(text ?? '').split(new RegExp(`(${escRe(q)})`, 'gi')).map((s, i) => i % 2 ? `<mark>${esc(s)}</mark>` : esc(s)).join('');
+}
+const lessonText = l => [l.title, l.lead, ...l.body, l.pre || '',
+  ...(l.ex ? l.ex.rows.flat() : []), ...(l.cmd || []).flatMap(c => [c.c, c.d]), ...(l.ask || []), ...l.point,
+  ...l.terms.map(t => TERMS[t] || '')].join('\n').toLowerCase();
+const matches = l => (stage === 'all' || l.stage === stage) && (!query || lessonText(l).includes(query.toLowerCase()));
+
+function renderTree() {
+  const openNodes = store.get('pn.cf.tree', ['cf']);
+  $('#tree').innerHTML = pnGroup(MENU.map(m => {
+    if (m.href) return `<div class="node link"><a class="node-h" href="${esc(m.href)}">${caret}${esc(m.title)}</a></div>`;
+    const open = openNodes.includes(m.id);
+    const kids = `<li><a class="leaf" href="#road" data-go="road"><span class="num">00</span>학습 로드맵</a></li>`
+      + STAGES.map(s => `<li class="grp">${esc(s.title)}</li>` + LESSONS.map((l, i) => l.stage !== s.id ? '' :
+        `<li><a class="leaf${done.has(l.id) ? ' is-done' : ''}${matches(l) ? '' : ' dim'}" href="#${l.id}" data-go="${l.id}"><span class="num">${pad(i + 1)}</span>${esc(l.title)}</a></li>`).join('')).join('')
+      + `<li><a class="leaf" href="#tasks" data-go="tasks"><span class="num">+</span>연습 과제</a></li>`;
+    return `<div class="node${open ? ' open' : ''}" data-node="${m.id}">
+      <button class="node-h" aria-expanded="${open}">${caret}${esc(m.title)}<span class="n">${done.size}/${LESSONS.length}</span></button>
+      <div class="kids"><ul>${kids}</ul></div></div>`;
+  }));
+}
+
+function renderFilters() {
+  const n = id => id === 'all' ? LESSONS.length : LESSONS.filter(l => l.stage === id).length;
+  $('#filters').innerHTML = [{ id: 'all', title: '전체' }, ...STAGES].map(s =>
+    `<button data-stage="${s.id}" aria-pressed="${stage === s.id}">${esc(s.title)}<span class="n">${n(s.id)}</span></button>`).join('');
+}
+
+const termHref = id => id.startsWith('job:') ? `직무 용어.html#t-${esc(id.slice(4))}`
+  : id.startsWith('ai:') ? `AI 팁.html#p/${esc(id.slice(3))}`
+  : id.startsWith('git:') ? `Git 공부.html#${esc(id.slice(4))}` : `기획 노트.html#t-${esc(id)}`;
+const termChip = id => TERMS[id] ? `<a class="chip${/^(ai|git):/.test(id) ? ' ext' : ''}" href="${termHref(id)}">${esc(TERMS[id])}</a>` : '';
+const CMD_RE = /^(npx |wrangler |cloudflared )/;
+const cellHTML = (c, q, isCmd) => isCmd && CMD_RE.test(c) ? `<code>${hl(c, q)}</code>` : hl(c, q);
+const table = (ex, q) => {
+  const cmdCol = ex.head.indexOf('명령');
+  return `<div class="tbl"><table><thead><tr>${ex.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+  <tbody>${ex.rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${cellHTML(c, q, i === cmdCol || CMD_RE.test(c))}</td>` : `<th scope="row">${hl(c, q)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+};
+const cpBtn = text => `<button class="cp" data-copy="${esc(text)}" aria-label="복사">복사</button>`;
+const cmdBlock = (list, q) => `<div class="blk cmd"><span class="k">명령</span><ul>${list.map(c => `<li><div class="body"><code>${hl(c.c, q)}</code><p class="d">${hl(c.d, q)}</p></div>${cpBtn(c.c)}</li>`).join('')}</ul></div>`;
+const askBlock = (list, q) => `<div class="blk ask"><span class="k">AI에게 이렇게</span><ul>${list.map(a => `<li><div class="body"><p class="q">${hl(a, q)}</p></div>${cpBtn(a)}</li>`).join('')}</ul></div>`;
+const preBlock = (text, q, label) => `<div class="blk pre"><span class="k">${esc(label)}</span><pre>${hl(text, q)}</pre></div>`;
+const preLabel = { c8: 'Worker 코드 예시 (src/index.js)', c10: 'CLAUDE.md / AGENTS.md 예시' };
+
+function renderRoad() {
+  return `<section class="win lesson" id="road"${query || stage !== 'all' ? ' hidden' : ''}>
+    <div class="bar"><span class="no">00</span><span class="ttl">학습 로드맵 — 이해 → 공개 → 기능 → 보호</span></div>
+    <div class="road">${ROAD.map(r => `<div class="st"><span class="k">${esc(r.k)}</span><h3>${esc(r.title)}</h3><p>${esc(r.goal)}</p>
+      <div class="rel">${r.learn.map(id => `<a class="chip" href="#${id}" data-go="${id}">${pad(lessonNo(id))} ${esc(LESSONS[lessonNo(id) - 1].title)}</a>`).join('')}</div>
+      <div class="gate"><b>다음 단계로</b>${esc(r.gate)}</div></div>`).join('')}</div>
+    <p class="road-note">명령은 AI가 치고, 기획자는 "무엇이 어디로 공개되나, 키는 어디에 있나, 막히면 어떤 화면이 뜨나" 세 가지를 확인한다. DNS·SSL·보안 규칙은 대시보드에서 사람이 직접 누른다. 무료 한도는 2026년 11월 공식 문서 기준이다. 막히면 마지막 장(에러 화면)을 먼저 펼친다.</p>
+  </section>`;
+}
+
+function render() {
+  const q = query.trim();
+  let shown = 0;
+  $('#list').innerHTML = renderRoad() + LESSONS.map((l, i) => {
+    const ok = matches(l); if (ok) shown++;
+    return `
+    <section class="win lesson${done.has(l.id) ? ' is-done' : ''}" id="${l.id}"${ok ? '' : ' hidden'}>
+      <div class="bar"><span class="no">${pad(i + 1)}</span><span class="stg">${esc(stageName(l.stage))}</span><span class="ttl">${hl(l.title, q)}</span>
+        <button class="chk" data-id="${l.id}" aria-pressed="${done.has(l.id)}"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg>완료</button></div>
+      <div class="lb">
+        <p class="lead">${hl(l.lead, q)}</p>
+        ${l.body.map(p => `<p>${hl(p, q)}</p>`).join('')}
+        ${l.ex ? table(l.ex, q) : ''}
+        ${l.pre ? preBlock(l.pre, q, preLabel[l.id] || '예시') : ''}
+        ${l.cmd ? cmdBlock(l.cmd, q) : ''}
+        ${l.ask ? askBlock(l.ask, q) : ''}
+        <div class="pt"><span class="k">기획 포인트</span><ul>${l.point.map(p => `<li>${hl(p, q)}</li>`).join('')}</ul></div>
+        ${l.terms.length ? `<div class="rel">${l.terms.map(termChip).join('')}</div>` : ''}
+      </div>
+    </section>`;
+  }).join('') + `
+    <section class="win lesson" id="tasks"${query || stage !== 'all' ? ' hidden' : ''}>
+      <div class="bar"><span class="no">+</span><span class="ttl">연습 과제</span></div>
+      <ol class="tasks">${TASKS.map(t => `<li><h3>${esc(t.title)}</h3><p>${esc(t.how)}</p>
+        <div class="rel">${t.learn.map(id => `<a class="chip" href="#${id}" data-go="${id}">${pad(lessonNo(id))} ${esc(LESSONS[lessonNo(id) - 1].title)}</a>`).join('')}</div></li>`).join('')}</ol>
+    </section>`;
+  $('#count').textContent = query || stage !== 'all' ? `${shown}/${LESSONS.length}` : `${done.size}/${LESSONS.length}`;
+  $('#none').classList.toggle('show', shown === 0);
+}
+
+function refresh() { render(); renderTree(); renderFilters(); spy(); }
+
+function go(id) {
+  let el = document.getElementById(id);
+  if (el && el.hidden) { query = ''; stage = 'all'; $('#q').value = ''; refresh(); el = document.getElementById(id); }
+  el?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  try { history.replaceState(null, '', '#' + id); } catch (err) {}
+  spy();
+}
+
+async function copy(btn) {
+  const text = btn.dataset.copy;
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (err) {} ta.remove();
+  }
+  btn.classList.add('ok'); btn.textContent = '복사됨';
+  setTimeout(() => { btn.classList.remove('ok'); btn.textContent = '복사'; }, 1200);
+}
+
+$('#list').addEventListener('click', e => {
+  const cp = e.target.closest('.cp');
+  if (cp) { copy(cp); return; }
+  const c = e.target.closest('.chk');
+  if (c) {
+    const id = c.dataset.id;
+    done.has(id) ? done.delete(id) : done.add(id);
+    store.set('pn.cf.done', [...done]);
+    c.setAttribute('aria-pressed', done.has(id));
+    c.closest('.lesson').classList.toggle('is-done', done.has(id));
+    if (!query && stage === 'all') $('#count').textContent = `${done.size}/${LESSONS.length}`;
+    renderTree(); spy();
+    return;
+  }
+  const a = e.target.closest('[data-go]');
+  if (a) { e.preventDefault(); go(a.dataset.go); }
+});
+$('#tree').addEventListener('click', e => {
+  const a = e.target.closest('[data-go]'); if (!a) return;
+  e.preventDefault(); go(a.dataset.go);
+  if (mq.matches) setNav(false);
+});
+$('#filters').addEventListener('click', e => {
+  const b = e.target.closest('[data-stage]'); if (!b) return;
+  stage = b.dataset.stage; refresh();
+});
+
+/* search */
+const q = $('#q');
+q.addEventListener('input', () => { query = q.value.trim(); refresh(); });
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== q && !e.ctrlKey && !e.metaKey) { e.preventDefault(); q.focus(); }
+  if (e.key === 'Escape') {
+    if (document.activeElement === q && q.value) { q.value = ''; query = ''; refresh(); }
+    else if (document.body.classList.contains('nav-open')) setNav(false);
+  }
+});
+
+function spy() {
+  let cur = '';
+  for (const s of $$('.lesson:not([hidden])')) if (s.getBoundingClientRect().top < 120) cur = s.id;
+  $$('.leaf[data-go]').forEach(l => l.classList.toggle('on', l.dataset.go === cur));
+}
+addEventListener('scroll', () => requestAnimationFrame(spy), { passive: true });
+
+/* nav */
+function setNav(open) {
+  if (mq.matches) document.body.classList.toggle('nav-open', open);
+  else { document.body.classList.toggle('nav-closed', !open); store.set('pn.navClosed', !open); }
+}
+$('#navBtn').addEventListener('click', () => setNav(mq.matches ? !document.body.classList.contains('nav-open') : true));
+$('#navClose').addEventListener('click', () => setNav(false));
+$('#scrim').addEventListener('click', () => setNav(false));
+if (store.get('pn.navClosed', false)) document.body.classList.add('nav-closed');
+mq.addEventListener('change', () => document.body.classList.remove('nav-open'));
+$('#tree').addEventListener('click', e => {
+  const h = e.target.closest('.node:not(.off):not(.link) > .node-h');
+  if (!h) return;
+  const open = h.parentElement.classList.toggle('open');
+  h.setAttribute('aria-expanded', open);
+  store.set('pn.cf.tree', $$('.node.open').map(n => n.dataset.node));
+});
+
+/* theme */
+const dark = matchMedia('(prefers-color-scheme: dark)');
+function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : dark.matches; }
+function syncThemeIcon() { document.body.classList.toggle('is-dark', isDark()); }
+$('#themeBtn').addEventListener('click', () => {
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('pn.theme', next); } catch (e) {}
+  syncThemeIcon();
+});
+dark.addEventListener('change', syncThemeIcon);
+
+renderTree();
+renderFilters();
+render();
+syncThemeIcon();
+try { const h = decodeURIComponent(location.hash.slice(1)); if (h) document.getElementById(h)?.scrollIntoView(); } catch (e) {}
+spy();
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>기획자 노트 > IT 기술 사전</title>
+<title>기획자 노트 > 사전 > IT 기술 사전</title>
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-title" content="기획자 노트">
@@ -258,6 +258,7 @@ body.searching .sec.closed .body { grid-template-rows: 1fr; }
   </div>
 </main>
 
+<script src="menu.js"></script>
 <script>
 /* ════════════════════════════════════════════
    분류 — 순서대로 화면에 표시
@@ -276,16 +277,7 @@ const CATS = [
 ];
 
 /* 메뉴 — href 가 있으면 다른 파일로 이동, off 는 준비 중 */
-const MENU = [
-  { id: 'it', title: 'IT 용어', href: '기획 노트.html' },
-  { id: 'dict', title: 'IT 기술 사전', current: true },
-  { id: 'job', title: '직무 용어', href: '직무 용어.html' },
-  { id: 'nlp', title: 'NLP 기초', href: 'NLP 기초.html' },
-  { id: 'dev', title: 'AI 개발 흐름', href: 'AI 개발 흐름.html' },
-  { id: 'ai', title: 'AI 팁', href: 'AI 팁.html' },
-  { id: 'ref', title: '참고 사이트', href: '레퍼런스.html' },
-  { id: 'api', title: '공개 API', href: '공개 API.html' },
-];
+const MENU = PN_MENU;
 
 /* ════════════════════════════════════════════
    용어 데이터 (출처: cheat-sheets.org 목록 + 각 항목의 위키·문서)
@@ -8567,7 +8559,7 @@ function renderTree() {
   const openNodes = store.get(KEY + 'tree', ['dict']);
   const openCats = store.get(KEY + 'cats', []);
   const caret = '<svg class="caret" viewBox="0 0 10 10"><path d="M3 1.5L7 5l-4 3.5"/></svg>';
-  $('#tree').innerHTML = MENU.map(m => {
+  $('#tree').innerHTML = pnGroup(MENU.map(m => {
     if (m.off) return `<div class="node off"><span class="node-h">${caret}${esc(m.title)}</span></div>`;
     if (m.href) return `<div class="node link"><a class="node-h" href="${esc(m.href)}">${caret}${esc(m.title)}</a></div>`;
     const kids = DATA.map((s, i) => `
@@ -8581,7 +8573,7 @@ function renderTree() {
     return `<div class="node${openNodes.includes(m.id) ? ' open' : ''}" data-node="${m.id}">
       <button class="node-h" aria-expanded="${openNodes.includes(m.id)}">${caret}${esc(m.title)}<span class="n">${total}</span></button>
       <div class="kids"><ul>${kids}</ul></div></div>`;
-  }).join('');
+  }));
 }
 
 /* sections */

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>기획자 노트 > NLP 기초</title>
+<title>기획자 노트 > 공부 > NLP</title>
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-title" content="기획자 노트">
@@ -207,6 +207,7 @@ body.nav-closed .main { margin-left: 0; }
   </div>
 </main>
 
+<script src="menu.js"></script>
 <script>
 /* ════════════════════════════════════════════
    NLP 기초 — 내용은 scratchpad/nlp/lessons.js, 빌드: node build-nlp.js <site>
@@ -215,16 +216,7 @@ const LESSONS = [{"id":"l1","title":"NLP가 하는 일","lead":"컴퓨터가 사
 const TASKS = [{"title":"문의 30건 직접 분류하기","how":"실제 또는 공개된 고객 문의 30건에 라벨을 붙여 본다. 헷갈렸던 사례를 모아 라벨링 가이드를 한 장으로 쓴다.","learn":["l6","l7"]},{"title":"키워드 검색과 AI 검색 비교","how":"같은 질문 5개를 쇼핑몰이나 사이트 검색창, 그리고 AI 검색에 넣고 결과 차이를 표로 정리한다.","learn":["l2","l3"]},{"title":"챗봇이 틀렸을 때의 화면 그리기","how":"모를 때, 틀린 답을 했을 때, 화난 사용자일 때 세 가지 화면을 와이어프레임으로 그린다.","learn":["l5","l8"]}];
 const TERMS = {"llm":"LLM","ai-agent":"AI 에이전트","ai-token":"토큰 (AI)","morpheme":"형태소 분석","embedding":"임베딩 / 벡터 DB","semantic-search":"시맨틱 검색","rag":"RAG","fine-tuning":"파인튜닝","ai-pricing":"AI 요금 (토큰 과금)","temperature":"온도 (Temperature)","sentiment":"감성 분석","ner":"개체명 인식","multimodal":"멀티모달","guardrail":"가드레일","masking":"마스킹 / 비식별화","private-llm":"사내 LLM","eval":"평가 (Eval)","precision-recall":"정밀도 / 재현율","qa":"QA / 테스트 케이스","hallucination":"할루시네이션","streaming":"스트리밍 응답"};
 
-const MENU = [
-  { id: 'it', title: 'IT 용어', href: '기획 노트.html' },
-  { id: 'dict', title: 'IT 기술 사전', href: 'IT 기술 사전.html' },
-  { id: 'job', title: '직무 용어', href: '직무 용어.html' },
-  { id: 'nlp', title: 'NLP 기초', current: true },
-  { id: 'dev', title: 'AI 개발 흐름', href: 'AI 개발 흐름.html' },
-  { id: 'ai', title: 'AI 팁', href: 'AI 팁.html' },
-  { id: 'ref', title: '참고 사이트', href: '레퍼런스.html' },
-  { id: 'api', title: '공개 API', href: '공개 API.html' },
-];
+const MENU = PN_MENU;
 
 /* ════════════════════════════════════════════ */
 const $ = (s, el = document) => el.querySelector(s);
@@ -243,7 +235,7 @@ let done = new Set(store.get('pn.nlp.done', []));
 
 function renderTree() {
   const openNodes = store.get('pn.nlp.tree', ['nlp']);
-  $('#tree').innerHTML = MENU.map(m => {
+  $('#tree').innerHTML = pnGroup(MENU.map(m => {
     if (m.href) return `<div class="node link"><a class="node-h" href="${esc(m.href)}">${caret}${esc(m.title)}</a></div>`;
     const open = openNodes.includes(m.id);
     const kids = LESSONS.map((l, i) => `<li><a class="leaf${done.has(l.id) ? ' is-done' : ''}" href="#${l.id}" data-go="${l.id}"><span class="num">${pad(i + 1)}</span>${esc(l.title)}</a></li>`).join('')
@@ -251,7 +243,7 @@ function renderTree() {
     return `<div class="node${open ? ' open' : ''}" data-node="${m.id}">
       <button class="node-h" aria-expanded="${open}">${caret}${esc(m.title)}<span class="n">${done.size}/${LESSONS.length}</span></button>
       <div class="kids"><ul>${kids}</ul></div></div>`;
-  }).join('');
+  }));
 }
 
 const termChip = id => TERMS[id] ? `<a class="chip" href="기획 노트.html#t-${esc(id)}">${esc(TERMS[id])}</a>` : '';

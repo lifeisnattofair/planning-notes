@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>기획자 노트 > IT 용어</title>
+<title>기획자 노트 > 사전 > IT 기초 용어</title>
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-title" content="기획자 노트">
-<meta name="description" content="AI 시대의 기획자가 알아두면 좋은 IT 용어, 직무 용어, AI 활용 팁 모음">
+<meta name="description" content="AI 시대의 기획자가 알아두면 좋은 IT 용어, 기획 실무 용어, AI 활용 팁, 공부 노트 모음">
 <script>
   try { var t = localStorage.getItem('pn.theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
 </script>
@@ -271,7 +271,7 @@ body.searching .sec.closed .body { grid-template-rows: 1fr; }
   <div class="wrap">
     <header class="top">
       <button class="sq" id="navBtn" aria-label="메뉴 열기"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
-      <div class="title"><h1>IT 용어</h1><span class="n" id="count"></span></div>
+      <div class="title"><h1>IT 기초 용어</h1><span class="n" id="count"></span></div>
       <label class="search">
         <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4L14 14"/></svg>
         <input id="q" type="search" placeholder="용어 검색" autocomplete="off" aria-label="용어 검색">
@@ -287,6 +287,7 @@ body.searching .sec.closed .body { grid-template-rows: 1fr; }
   </div>
 </main>
 
+<script src="menu.js"></script>
 <script>
 /* ════════════════════════════════════════════
    용어 데이터 — 항목 추가는 여기서
@@ -644,16 +645,7 @@ const DATA = [
 ];
 
 /* 메뉴 트리 */
-const MENU = [
-  { id: 'it', title: 'IT 용어', current: true },
-  { id: 'dict', title: 'IT 기술 사전', href: 'IT 기술 사전.html' },
-  { id: 'job', title: '직무 용어', href: '직무 용어.html' },
-  { id: 'nlp', title: 'NLP 기초', href: 'NLP 기초.html' },
-  { id: 'dev', title: 'AI 개발 흐름', href: 'AI 개발 흐름.html' },
-  { id: 'ai', title: 'AI 팁', href: 'AI 팁.html' },
-  { id: 'ref', title: '참고 사이트', href: '레퍼런스.html' },
-  { id: 'api', title: '공개 API', href: '공개 API.html' },
-];
+const MENU = PN_MENU;
 
 /* ════════════════════════════════════════════ */
 const $ = (s, el = document) => el.querySelector(s);
@@ -674,7 +666,7 @@ const total = Object.keys(byId).length;
 /* tree */
 function renderTree() {
   const openNodes = store.get('pn.tree', ['it']);
-  $('#tree').innerHTML = MENU.map(m => {
+  $('#tree').innerHTML = pnGroup(MENU.map(m => {
     const caret = '<svg class="caret" viewBox="0 0 10 10"><path d="M3 1.5L7 5l-4 3.5"/></svg>';
     if (m.off) return `<div class="node off"><span class="node-h">${caret}${esc(m.title)}</span></div>`;
     if (m.href) return `<div class="node link"><a class="node-h" href="${esc(m.href)}">${caret}${esc(m.title)}</a></div>`;
@@ -683,7 +675,7 @@ function renderTree() {
     return `<div class="node${openNodes.includes(m.id) ? ' open' : ''}" data-node="${m.id}">
       <button class="node-h" aria-expanded="${openNodes.includes(m.id)}">${caret}${esc(m.title)}<span class="n">${m.current ? total : ''}</span></button>
       <div class="kids"><ul>${kids}</ul></div></div>`;
-  }).join('');
+  }));
 }
 
 /* sections */

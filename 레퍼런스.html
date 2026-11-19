@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>기획자 노트 > 참고 사이트</title>
+<title>기획자 노트 > 자료 > 참고 사이트</title>
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-title" content="기획자 노트">
@@ -203,6 +203,7 @@ body.nav-closed .main { margin-left: 0; }
   </div>
 </main>
 
+<script src="menu.js"></script>
 <script>
 /* ════════════════════════════════════════════
    사이트 목록 — 추가는 여기서
@@ -293,11 +294,14 @@ const REFS = [
       { name: 'Gemini', url: 'https://gemini.google.com/', note: 'Google 대화형 AI' },
       { name: 'Perplexity', url: 'https://www.perplexity.ai/', note: '출처를 함께 보여 주는 AI 검색' },
       { name: 'NotebookLM', url: 'https://notebooklm.google.com/', note: 'Google · 내 자료를 넣고 요약·질문' },
+      { name: 'Poe', url: 'https://poe.com/', note: '한 곳에서 GPT·Claude·Gemini 등 여러 모델을 바꿔 가며 대화' },
+      { name: 'Phind', url: 'https://www.phind.com/', note: '개발 질문에 특화된 AI 검색 · 코드 오류·사용법 찾기' },
     ]},
     { title: '에이전트·코딩', items: [
       { name: 'Claude Code', url: 'https://claude.com/product/claude-code', note: 'Anthropic 코딩 에이전트' },
       { name: 'Codex', url: 'https://openai.com/codex/', note: 'OpenAI 코딩 에이전트' },
-      { name: 'Cursor', url: 'https://cursor.com/', note: 'AI 코드 에디터' },
+      { name: 'Cursor', url: 'https://cursor.com/', note: 'AI 코드 에디터 · 무료 한도로 가볍게 시작 가능' },
+      { name: 'Replit', url: 'https://replit.com/', note: '설치 없이 브라우저에서 코드 작성·AI 보조·배포까지' },
       { name: 'Manus', url: 'https://manus.im/', note: '조사·문서 작성 등 업무를 대신 수행하는 범용 에이전트' },
       { name: 'Grok Bot', url: 'https://grok.com/', note: 'xAI 업무 수행형 에이전트 · Grok에서 사용' },
     ]},
@@ -310,16 +314,27 @@ const REFS = [
       { name: 'dual-brain', url: 'https://github.com/sleeplesshan/dual-brain', note: '설계(우뇌)·코드(좌뇌) 두 관점으로 교차 검토하는 스킬 · Codex·Claude Code' },
       { name: 'motion-prompt', url: 'https://github.com/showheyohtaki/motion-prompt', note: '"motion-prompt 라이브러리 열어 줘"로 효과 갤러리를 열고, 고른 효과를 에이전트가 바로 적용 · npx skills add showheyohtaki/motion-prompt' },
     ]},
+    { title: '기획 스킬', items: [
+      { name: 'PM Skills', url: 'https://github.com/mohitagw15856/pm-claude-skills', note: 'PRD·우선순위·인터뷰·출시 점검 등 업무 문서 스킬 모음, 기획 외 생활 스킬이 대부분이라 pm-essentials·planning·discovery·delivery·ai 묶음 위주로 보면 됨 · MIT' },
+      { name: 'Product Manager Skills', url: 'https://github.com/deanpeters/Product-Manager-Skills', note: 'JTBD·기회 솔루션 트리·린 UX 캔버스·포지셔닝 등 PM 프레임워크 77개, 각 기법의 이유와 흔한 실수까지 설명 · CC BY-NC-SA 4.0' },
+      { name: 'pm-skills', url: 'https://github.com/product-on-purpose/pm-skills', note: '발견→정의→개발→전달→측정→개선 단계별 68개, PRD·인수 조건·예외 상황·트래킹 명세처럼 개발·QA에 넘기는 문서에 강함 · Apache 2.0' },
+    ]},
     { title: 'AI 소식·학습', items: [
       { name: 'AI社員名鑑 급상승', url: 'https://meikan.moveai.jp/trending/', note: 'GitHub에서 급상승한 AI 저장소 10선 · 주 3회 갱신 · 일본어' },
       { name: 'ai-engineering-hub', url: 'https://github.com/patchy631/ai-engineering-hub', note: 'LLM·RAG·에이전트 실습 튜토리얼 모음' },
+      { name: 'Hugging Face Spaces', url: 'https://huggingface.co/spaces', note: '오픈소스 AI 모델 데모를 설치 없이 바로 체험' },
     ]},
     { title: '음악·음성·영상', items: [
-      { name: 'Suno', url: 'https://suno.com/', note: '프롬프트로 노래 생성' },
-      { name: 'ElevenLabs', url: 'https://elevenlabs.io/', note: 'AI 음성 생성·더빙' },
+      { name: 'Suno', url: 'https://suno.com/', note: '가사·프롬프트로 노래 한 곡 생성' },
+      { name: 'ElevenLabs', url: 'https://elevenlabs.io/', note: 'AI 음성 생성·더빙 · 짧은 녹음으로 목소리 복제' },
       { name: 'Runway', url: 'https://runwayml.com/', note: 'AI 영상 생성·편집' },
-      { name: 'Kling', url: 'https://klingai.com/', note: 'AI 영상 생성' },
+      { name: 'Kling', url: 'https://klingai.com/', note: 'AI 영상 생성 · 움직임이 자연스러운 편' },
+      { name: 'D-ID', url: 'https://www.d-id.com/', note: '사진 한 장과 음성으로 말하는 디지털 휴먼 영상' },
+      { name: 'SadTalker', url: 'https://sadtalker.ai/', note: '정지 사진을 말하는 얼굴 영상으로 변환' },
+      { name: 'OpusClip', url: 'https://www.opus.pro/', note: '긴 영상에서 하이라이트를 뽑아 숏폼으로 자동 편집' },
     ]},
+    { title: '회의·글쓰기', items: [
+      { name: 'Otter', url: 'https://otter.ai/', note: '회의 내용을 실시간 텍스트로 받아 적고 요약 · 영어 중심' },    ]},
   ]},
   { id: 'ai-design', title: 'AI 디자인', groups: [
     { title: 'UI·프로토타입', items: [
@@ -331,13 +346,23 @@ const REFS = [
       { name: 'Relume', url: 'https://www.relume.io/', note: '사이트맵·와이어프레임 생성 · 기획 단계에 가장 가까움' },
       { name: 'v0', url: 'https://v0.app/', note: 'Vercel · 프롬프트로 동작하는 웹앱 화면 생성' },
       { name: 'Lovable', url: 'https://lovable.dev/', note: '프롬프트로 웹앱 제작' },
-      { name: 'Uizard', url: 'https://uizard.io/', note: '스케치·캡처를 와이어프레임으로 변환' },
+      { name: 'Bolt.new', url: 'https://bolt.new/', note: '말로 설명하면 웹앱을 만들고 바로 실행·배포' },
+      { name: 'Uizard', url: 'https://uizard.io/', note: '손 스케치·캡처를 편집 가능한 화면 시안으로 변환' },
     ]},
     { title: '이미지·3D·발표 자료', items: [
       { name: 'Midjourney', url: 'https://www.midjourney.com/', note: '이미지 생성' },
+      { name: 'Krea', url: 'https://www.krea.ai/', note: '그리는 대로 실시간으로 이미지 생성 · 영상·확대 기능도' },
+      { name: 'Napkin', url: 'https://www.napkin.ai/', note: '글을 붙여 넣으면 도식·인포그래픽으로 변환 · 기획서 그림에 유용' },
       { name: 'PixAI', url: 'https://pixai.art/', note: '애니메이션 스타일 일러스트 생성' },
       { name: 'Tripo3D', url: 'https://www.tripo3d.ai/', note: '텍스트·이미지로 3D 모델 생성' },
-      { name: 'Gamma', url: 'https://gamma.app/', note: '프레젠테이션·문서·웹페이지 생성' },
+      { name: 'Gamma', url: 'https://gamma.app/', note: '내용만 넣으면 발표 자료·문서·웹페이지 생성' },
+    ]},
+    { title: '이미지 편집', items: [
+      { name: 'Magnific', url: 'https://magnific.ai/', note: '저해상도 이미지를 크게 키우며 세부 묘사를 채워 넣는 업스케일러' },
+      { name: 'Clipdrop', url: 'https://clipdrop.co/', note: '배경 제거·물체 지우기·화질 보정 등 원클릭 편집 모음' },
+      { name: 'remove.bg', url: 'https://www.remove.bg/', note: '사진 배경을 한 번에 제거' },
+      { name: 'Cleanup.pictures', url: 'https://cleanup.pictures/', note: '사진 속 원하지 않는 물체·사람·글자를 칠해서 지우기' },
+      { name: 'Deepswap', url: 'https://www.deepswap.ai/', note: '사진·영상의 얼굴 교체 · 본인이나 동의받은 얼굴에만 사용' },
     ]},
     { title: '비교', items: [
       { name: 'Design Arena', url: 'https://www.designarena.ai/', note: 'AI 디자인 결과물 비교·투표' },
@@ -411,16 +436,7 @@ const REFS = [
   ]},
 ];
 
-const MENU = [
-  { id: 'it', title: 'IT 용어', href: '기획 노트.html' },
-  { id: 'dict', title: 'IT 기술 사전', href: 'IT 기술 사전.html' },
-  { id: 'job', title: '직무 용어', href: '직무 용어.html' },
-  { id: 'nlp', title: 'NLP 기초', href: 'NLP 기초.html' },
-  { id: 'dev', title: 'AI 개발 흐름', href: 'AI 개발 흐름.html' },
-  { id: 'ai', title: 'AI 팁', href: 'AI 팁.html' },
-  { id: 'ref', title: '참고 사이트', current: true },
-  { id: 'api', title: '공개 API', href: '공개 API.html' },
-];
+const MENU = PN_MENU;
 
 /* ════════════════════════════════════════════ */
 const $ = (s, el = document) => el.querySelector(s);
@@ -439,14 +455,14 @@ const total = REFS.reduce((a, r) => a + countOf(r), 0);
 function renderTree() {
   const openNodes = store.get('pn.ref.tree', ['ref']);
   const caret = '<svg class="caret" viewBox="0 0 10 10"><path d="M3 1.5L7 5l-4 3.5"/></svg>';
-  $('#tree').innerHTML = MENU.map(m => {
+  $('#tree').innerHTML = pnGroup(MENU.map(m => {
     if (m.off) return `<div class="node off"><span class="node-h">${caret}${esc(m.title)}</span></div>`;
     if (m.href) return `<div class="node link"><a class="node-h" href="${esc(m.href)}">${caret}${esc(m.title)}</a></div>`;
     const kids = REFS.map((r, i) => `<li><button class="leaf" data-tab="${r.id}"><span class="num">${pad(i + 1)}</span>${esc(r.title)}<span class="n">${countOf(r)}</span></button></li>`).join('');
     return `<div class="node${openNodes.includes(m.id) ? ' open' : ''}" data-node="${m.id}">
       <button class="node-h" aria-expanded="${openNodes.includes(m.id)}">${caret}${esc(m.title)}<span class="n">${total}</span></button>
       <div class="kids"><ul>${kids}</ul></div></div>`;
-  }).join('');
+  }));
 }
 
 function renderTabs() {

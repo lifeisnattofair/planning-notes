@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>기획자 노트 > AI 개발 흐름</title>
+<title>기획자 노트 > 공부 > AI 개발 흐름</title>
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-title" content="기획자 노트">
@@ -207,6 +207,7 @@ body.nav-closed .main { margin-left: 0; }
   </div>
 </main>
 
+<script src="menu.js"></script>
 <script>
 /* ════════════════════════════════════════════
    AI 개발 흐름 — 내용은 scratchpad/dev/lessons.js, 빌드: node build-dev.js <site>
@@ -215,16 +216,7 @@ const LESSONS = [{"id":"d1","title":"플러그인이 하는 일","lead":"AI 코�
 const TASKS = [{"title":"작은 앱으로 전체 흐름 한 번 돌리기","how":"할 일 목록이나 가계부처럼 화면 두세 개짜리 앱을 정해 Superpowers를 켠 상태로 시작한다. 설계 문서, 구현 계획, QA 문서가 각각 어디에 어떤 모양으로 남는지 열어 보고 단계마다 한 줄씩 기록한다.","learn":["d1","d3","d9"]},{"title":"AI의 질문과 내 PRD 비교하기","how":"예전에 쓴 기획서 하나를 넘기고 브레인스토밍 질문을 받아 본다. 내 문서에서 답할 수 없었던 질문을 모아 PRD 점검표로 만든다.","learn":["d2"]},{"title":"QA 문서 대조하기","how":"같은 기능의 테스트 케이스를 내가 먼저 쓰고, AI가 쓴 QA 문서와 나란히 놓는다. 양쪽에만 있는 항목을 표시하고, 브라우저 테스트 결과에서 실패한 항목의 원인을 디버깅 4단계로 따라가 본다.","learn":["d6","d7","d8"]}];
 const TERMS = {"agent-skill":"스킬","ai-plugin":"플러그인","ai-agent":"AI 에이전트","harness":"하네스","job:prd":"PRD","job:doc-compare":"기능명세서 · 화면설계서 · PRD 차이","job:ai-dev-docs":"AI 개발에서 남는 문서","man-month":"공수 / MM","worktree":"워크트리","branch":"브랜치 / 머지","conflict":"충돌","pr":"PR / 코드 리뷰","subagent":"서브에이전트","orm":"ORM","migration":"마이그레이션","seed-data":"시드 데이터 / 테스트 데이터","monorepo":"모노레포","api":"API","tdd":"TDD","qa":"QA / 테스트 케이스","refactoring":"리팩토링","commit-push":"커밋 / 푸시","computer-use":"컴퓨터 사용","env":"개발 / 스테이징 / 운영","bug-issue":"버그 / 이슈 / 티켓","job:qa-role":"QA","incident":"장애 / SLA","event-log":"로그 / 이벤트 트래킹","hotfix":"핫픽스","multi-model-review":"교차 리뷰","deploy":"배포 / 릴리즈","rollback":"롤백"};
 
-const MENU = [
-  { id: 'it', title: 'IT 용어', href: '기획 노트.html' },
-  { id: 'dict', title: 'IT 기술 사전', href: 'IT 기술 사전.html' },
-  { id: 'job', title: '직무 용어', href: '직무 용어.html' },
-  { id: 'nlp', title: 'NLP 기초', href: 'NLP 기초.html' },
-  { id: 'dev', title: 'AI 개발 흐름', current: true },
-  { id: 'ai', title: 'AI 팁', href: 'AI 팁.html' },
-  { id: 'ref', title: '참고 사이트', href: '레퍼런스.html' },
-  { id: 'api', title: '공개 API', href: '공개 API.html' },
-];
+const MENU = PN_MENU;
 
 /* ════════════════════════════════════════════ */
 const $ = (s, el = document) => el.querySelector(s);
@@ -243,7 +235,7 @@ let done = new Set(store.get('pn.dev.done', []));
 
 function renderTree() {
   const openNodes = store.get('pn.dev.tree', ['dev']);
-  $('#tree').innerHTML = MENU.map(m => {
+  $('#tree').innerHTML = pnGroup(MENU.map(m => {
     if (m.href) return `<div class="node link"><a class="node-h" href="${esc(m.href)}">${caret}${esc(m.title)}</a></div>`;
     const open = openNodes.includes(m.id);
     const kids = LESSONS.map((l, i) => `<li><a class="leaf${done.has(l.id) ? ' is-done' : ''}" href="#${l.id}" data-go="${l.id}"><span class="num">${pad(i + 1)}</span>${esc(l.title)}</a></li>`).join('')
@@ -251,7 +243,7 @@ function renderTree() {
     return `<div class="node${open ? ' open' : ''}" data-node="${m.id}">
       <button class="node-h" aria-expanded="${open}">${caret}${esc(m.title)}<span class="n">${done.size}/${LESSONS.length}</span></button>
       <div class="kids"><ul>${kids}</ul></div></div>`;
-  }).join('');
+  }));
 }
 
 const termHref = id => id.startsWith('job:') ? `직무 용어.html#t-${esc(id.slice(4))}` : `기획 노트.html#t-${esc(id)}`;

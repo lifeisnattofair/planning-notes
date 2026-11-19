@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>기획자 노트 > AI 팁 > 프롬프트 용어</title>
+<title>기획자 노트 > 사전 > 프롬프트 용어</title>
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-title" content="기획자 노트">
@@ -142,6 +142,9 @@ body.nav-closed .main { margin-left: 0; }
 .copy.done { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
 .card .ko { margin: 1px 0 8px; font-size: 13.5px; color: var(--blue); font-weight: 600; }
 .card .d { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.65; }
+.card .ex { margin: 10px 0 0; padding: 8px 10px; background: var(--cell); border: 1px solid var(--line-soft); font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: var(--ink-2); word-break: break-word; }
+.card .ex span { display: block; margin-bottom: 2px; font-family: var(--font-body); font-size: 11px; font-weight: 600; color: var(--ink-3); }
+.card .ex .copy { float: right; margin: -18px -2px 0 6px; }
 .none { display: none; padding: 60px 0; text-align: center; font-family: var(--font-pixel); color: var(--ink-3); margin: 0; }
 .none.show { display: block; }
 
@@ -215,6 +218,7 @@ body.lb-open { overflow: hidden; }
   </figure>
 </div>
 
+<script src="menu.js"></script>
 <script>
 /* ════════════════════════════════════════════
    분류 — 순서대로 표시
@@ -225,6 +229,7 @@ const CATS = [
   { id: 'lens',    title: '렌즈·초점' },
   { id: 'texture', title: '재질·질감' },
   { id: 'style',   title: '화풍·스타일' },
+  { id: 'natural', title: 'AI 티 빼기' },
   { id: 'motion',  title: '영상 카메라 움직임' },
 ];
 
@@ -350,22 +355,68 @@ const TERMS = [
     d: '실제보다 느리게 재생해 순간을 길게 보여 주는 효과. 물방울이 튀는 장면 등.' },
   { en: 'Time-lapse', img: 'images/motion-time-lapse.svg', ko: '타임랩스', cat: 'motion',
     d: '긴 시간을 짧게 압축해 빠르게 보여 주는 영상. 구름 흐름, 꽃이 피는 과정, 도시의 하루.' },
+
+  /* AI 티 빼기 — 키워드 출처: Hartz Lab 'AI 티 빼는 프롬프트 치트시트' (예시 문장은 새로 작성) */
+  { en: 'Uneven Lighting', ko: '불균일한 조명', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '피사체 전체가 고르게 밝은 AI 특유의 조명을 깨고, 한쪽은 밝고 반대쪽은 그늘지게 한다.',
+    ex: 'a ceramic mug on a kitchen counter, uneven lighting from a side window, one side in soft shadow' },
+  { en: 'Light Falloff', ko: '빛의 감쇠', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '광원에서 멀어질수록 빛이 약해지게 한다. 화면 끝까지 똑같이 밝은 CG 느낌이 줄고 깊이감이 생긴다.',
+    ex: 'a notebook under a small desk lamp, natural light falloff, the background fading into darkness' },
+  { en: 'Mixed Color Temperature', ko: '혼합 색온도', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '차가운 창밖 빛과 따뜻한 실내등처럼 색온도가 다른 빛을 한 장면에 섞는다. 색이 한 톤으로 통일된 AI 이미지보다 실제 공간처럼 보인다.',
+    ex: 'a small office at dusk, cool blue window light and warm tungsten desk lamp, mixed color temperature' },
+  { en: 'Direct On-Camera Flash', ko: '정면 직광 플래시', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '카메라 정면에서 터진 플래시로 강한 하이라이트와 뒤로 진한 그림자를 만든다. 2000년대 디카 스냅, 패션 화보 느낌.',
+    ex: 'friends at a late-night convenience store, direct on-camera flash, harsh shadow on the wall behind them' },
+  { en: 'Practical Lighting', ko: '화면 속 실제 광원', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '가로등, 스탠드, 간판처럼 장면 안에 보이는 광원으로만 비춘다. 이유 없이 피사체가 빛나는 연출을 피할 수 있다.',
+    ex: 'a quiet bus stop at night, practical lighting from a street lamp and a vending machine glow' },
+  { en: 'Surface Imperfections', ko: '표면의 미세한 결함', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '긁힘, 찍힘, 닳은 모서리 같은 사용 흔적을 더한다. 갓 나온 새것처럼 완벽한 AI 오브제에 생활감이 생긴다.',
+    ex: 'an old film camera on a shelf, subtle surface imperfections, small scratches and worn edges' },
+  { en: 'Uneven Material Finish', ko: '불균일한 소재 마감', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '플라스틱·금속·도자기 표면의 광택과 두께가 조금씩 다르게 한다. 지나치게 반짝이는 제품 렌더링을 누그러뜨린다.',
+    ex: 'a handmade clay cup, uneven material finish, slight variations in glaze, irregular rim' },
+  { en: 'Paper Fiber Texture', ko: '종이 섬유 질감', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '매끈한 디지털 그래픽에 실제 종이의 섬유와 요철을 더한다. 포스터, 앨범 커버, 인쇄물 느낌.',
+    ex: 'a simple geometric poster on uncoated paper, visible paper fiber texture, slight ink absorption' },
+  { en: 'Subtle Chromatic Aberration', ko: '미세한 색수차', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '사물 경계에서 색이 아주 조금 어긋나는 렌즈 현상. 오래된 디카나 저가 렌즈로 찍은 듯한 질감을 준다.',
+    ex: 'a bicycle parked by a wall, early 2000s compact camera, subtle chromatic aberration near the edges' },
+  { en: 'Off-Center Framing', ko: '비중앙 프레이밍', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '피사체를 정중앙에서 한쪽으로 치우치게 둔다. 모든 걸 가운데 놓는 AI 구도를 깬다.',
+    ex: 'a man waiting at a crosswalk, off-center framing, subject near the left edge, empty space on the right' },
+  { en: 'Accidental Cropping', ko: '우연한 듯한 크롭', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '물건 일부가 프레임 밖으로 잘린 듯한 구도. 모든 요소를 빠짐없이 보여 주려는 AI 화면 구성에서 벗어난다.',
+    ex: 'a desk with a laptop and coffee, accidental cropping of the keyboard at the bottom edge, handheld snapshot' },
+  { en: 'Slightly Tilted Horizon', ko: '살짝 기운 수평선', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '수평을 아주 조금 기울여 손으로 들고 찍은 스냅처럼 만든다. 크게 기울여 긴장감을 주는 더치 앵글과는 정도가 다르다.',
+    ex: 'an empty beach in the afternoon, slightly tilted horizon, imperfect handheld framing' },
+  { en: 'Foreground Occlusion', ko: '전경에 의한 부분 가림', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '카메라 바로 앞의 흐릿한 사물이 피사체 일부를 가리게 한다. 공간에 층이 생기고 현장에서 엿보는 느낌이 난다.',
+    ex: 'a cafe counter seen through a window, foreground occlusion from blurred plant leaves, layered depth' },
+  { en: 'Asymmetrical Visual Balance', ko: '비대칭 균형', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '좌우를 똑같이 맞추지 않으면서도 무게는 균형 있게 놓는다. 정물 사진, 감각적인 레이아웃에 쓴다.',
+    ex: 'a still life of a tall vase, one lemon and a folded cloth, asymmetrical visual balance, irregular spacing' },
+  { en: 'Irregular Letter Spacing', ko: '불규칙한 자간', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '글자 간격을 완전히 고르게 하지 않아 리듬감을 준다. 실험적인 타이포, 손 레터링에 쓴다.',
+    ex: 'black typography spelling "LATE BLOOM" on off-white paper, irregular letter spacing, handmade lettering' },
+  { en: 'Inconsistent Stroke Weight', ko: '일정하지 않은 획 두께', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '획 두께가 들쭉날쭉한 손글씨 느낌. 지나치게 정돈된 폰트보다 개성 있는 레터링이 된다.',
+    ex: 'hand-drawn lettering spelling "HELLO AGAIN", inconsistent stroke weight, slightly wobbly curves' },
+  { en: 'Baseline Irregularity', ko: '불규칙한 기준선', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '글자들이 같은 선 위에 딱 맞춰 앉지 않고 조금씩 위아래로 흔들린다. 오려 붙인 듯한 수작업 레터링 느낌.',
+    ex: 'cut-paper letters spelling "WEEKEND", baseline irregularity, letters at slightly different heights' },
+  { en: 'Ink Bleeding', ko: '잉크 번짐', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '잉크가 종이에 스며 글자 경계가 살짝 번진다. 디지털 타이포를 실제 인쇄물처럼 보이게 한다.',
+    ex: 'serif typography spelling "OPEN DAILY" on aged paper, subtle ink bleeding, uneven ink coverage, letterpress' },
+  { en: 'Print Misregistration', ko: '인쇄 판 어긋남', cat: 'natural', from: '참고: Hartz Lab 치트시트',
+    d: '색별 인쇄 위치가 조금씩 어긋난 효과. 레트로 그래픽, 리소그래프 포스터, 독립 잡지 느낌.',
+    ex: 'a two-color green and pink risograph poster, subtle print misregistration, slightly offset ink layers' },
 ];
 
-const MENU = [
-  { id: 'it', title: 'IT 용어', href: '기획 노트.html' },
-  { id: 'dict', title: 'IT 기술 사전', href: 'IT 기술 사전.html' },
-  { id: 'job', title: '직무 용어', href: '직무 용어.html' },
-  { id: 'nlp', title: 'NLP 기초', href: 'NLP 기초.html' },
-  { id: 'dev', title: 'AI 개발 흐름', href: 'AI 개발 흐름.html' },
-  { id: 'ai', title: 'AI 팁', kids: [
-    { title: '활용 팁', href: 'AI 팁.html' },
-    { title: '프롬프트', href: '프롬프트.html' },
-    { title: '프롬프트 용어', current: true },
-  ]},
-  { id: 'ref', title: '참고 사이트', href: '레퍼런스.html' },
-  { id: 'api', title: '공개 API', href: '공개 API.html' },
-];
+const MENU = PN_MENU;
 
 /* ════════════════════════════════════════════ */
 const $ = (s, el = document) => el.querySelector(s);
@@ -384,7 +435,7 @@ let cat = '';
 
 function renderTree() {
   const openNodes = store.get('pn.ai.tree', ['ai']);
-  $('#tree').innerHTML = MENU.map(m => {
+  $('#tree').innerHTML = pnGroup(MENU.map(m => {
     if (m.off) return `<div class="node off"><span class="node-h">${caret}${esc(m.title)}</span></div>`;
     if (m.href) return `<div class="node link"><a class="node-h" href="${esc(m.href)}">${caret}${esc(m.title)}</a></div>`;
     const open = openNodes.includes(m.id);
@@ -394,7 +445,7 @@ function renderTree() {
     return `<div class="node${open ? ' open' : ''}" data-node="${m.id}">
       <button class="node-h" aria-expanded="${open}">${caret}${esc(m.title)}</button>
       <div class="kids"><ul>${kids}</ul></div></div>`;
-  }).join('');
+  }));
 }
 
 function renderFilters() {
@@ -410,7 +461,7 @@ function render() {
   const hl = t => ql ? String(t ?? '').split(new RegExp(`(${escRe(raw)})`, 'gi')).map((s, i) => i % 2 ? `<mark>${esc(s)}</mark>` : esc(s)).join('') : esc(t);
   const order = CATS.map(c => c.id);
   const list = TERMS
-    .filter(t => (!cat || t.cat === cat) && (!ql || [t.en, t.ko, t.d].join(' ').toLowerCase().includes(ql)))
+    .filter(t => (!cat || t.cat === cat) && (!ql || [t.en, t.ko, t.d, t.ex].join(' ').toLowerCase().includes(ql)))
     .sort((a, b) => order.indexOf(a.cat) - order.indexOf(b.cat));
   const credit = c => `이미지 ${c.by ? c.by + ' · ' : ''}${c.lic || ''} · Wikimedia Commons`;
   $('#gallery').innerHTML = list.map(t => `
@@ -421,6 +472,8 @@ function render() {
         <div class="en"><h2>${hl(t.en)}</h2><button class="copy" data-copy="${esc(t.en)}" aria-label="${esc(t.en)} 복사">${copyIcon}</button></div>
         <p class="ko">${hl(t.ko)}</p>
         <p class="d">${hl(t.d)}</p>
+        ${t.ex ? `<p class="ex"><span>예시</span>${hl(t.ex)}<button class="copy" data-copy="${esc(t.ex)}" aria-label="예시 프롬프트 복사">${copyIcon}</button></p>` : ''}
+        ${t.from ? `<span class="cr">${esc(t.from)}</span>` : ''}
         ${t.cr ? `<a class="cr" href="${esc(t.cr.src)}" target="_blank" rel="noopener">${esc(credit(t.cr))}</a>` : ''}
       </div>
     </article>`).join('');
