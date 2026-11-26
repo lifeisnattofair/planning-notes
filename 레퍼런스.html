@@ -223,6 +223,9 @@ const REFS = [
       { name: '60fps App Sites', url: 'https://60fps.design/appsites', note: '웹사이트 호버, 스크롤 효과, 화면 전환 사례' },
       { name: '60fps Motion', url: 'https://60fps.design/motion', note: '브랜드·스튜디오 모션 영상과 벤토 그리드' },
       { name: 'Refero', url: 'https://refero.design/', note: '화면·요소별 레퍼런스 검색' },
+      { name: 'Scrolltide', url: 'https://www.scrolltide.co/', note: '3D·스크롤 효과가 있는 웹사이트용 디자인 프롬프트와 템플릿 모음 · 프롬프트를 복사해 AI에 붙이면 움직이는 사이트를 만듦 · 코드 포함' },
+      { name: 'CTA.gallery', url: 'https://www.cta.gallery/', note: '웹사이트 CTA(행동 유도 버튼·영역) 디자인 모음' },
+      { name: 'Designeer', url: 'https://designeer.xyz/', note: '인터페이스 작업물·컴포넌트 라이브러리·AI 도구·포트폴리오를 직접 골라 모은 큐레이션 · UI, 모션, 3D, 타이포, 랜딩 페이지, 대시보드 등 최근 작업 피드' },
       { name: '0z5a', url: 'https://0z5a.github.io/', note: '레트로 OS 창 패널·픽셀 폰트·코발트 블루 단색 · 기획자 노트 디자인 참고' },
       { name: 'iconic', url: 'https://iconicllc.jp/', note: '도트(픽셀) 디자인 사례 · 일본 게임·앱 스튜디오 사이트, 글리치 효과·효과음·맑음/비(Sun/Rain) 전환 인터랙션 · 일본어' },
       { name: 'Motion Prompt', url: 'https://showheyohtaki.github.io/motion-prompt/', note: '웹 효과·모션·카메라 이동·UI 요소·사진 스타일 이름 192개를 움직이는 예시로 · 고른 효과를 AI 요청문으로 복사' },
@@ -232,6 +235,7 @@ const REFS = [
       { name: 'Material Design 3', url: 'https://m3.material.io/', note: 'Google · 안드로이드 화면 설계 기준' },
       { name: 'Human Interface Guidelines', url: 'https://developer.apple.com/kr/design/human-interface-guidelines/', note: 'Apple · iOS 화면 설계 기준' },
       { name: 'Laws of UX', url: 'https://lawsofux.com/', note: 'UX 법칙 카드 정리' },
+      { name: 'Checklist Design', url: 'https://www.checklist.design/', note: '웹사이트·웹앱·모바일 화면, 컴포넌트, 사용 흐름별 디자인 체크리스트 · 빠뜨리기 쉬운 디테일을 넘기기 전에 점검' },
       { name: 'Refero Styles', url: 'https://styles.refero.design/', note: '실제 사이트(Linear, Vercel 등)의 색·타이포·간격 규칙을 AI가 읽는 DESIGN.md로 정리 · 스타일별로 찾아 AI 작업에 그대로 넘기기' },
     ]},
     { title: '화면 구성 참고', items: [
@@ -244,6 +248,8 @@ const REFS = [
     ]},
     { title: '디자인 소스', items: [
       { name: 'Texturelabs', url: 'https://texturelabs.org/', note: '무료 고해상도 텍스처 · 종이·먼지·금속 등' },
+      { name: 'Scroll Shaders', url: 'https://scrollshaders.com/', note: '반복 재생되는 WebGL 셰이더 배경·컴포넌트 · 메시, 그레인, 디더, 리퀴드 메탈, 유리 등 · React·HTML 코드 복사 또는 MP4 다운로드' },
+      { name: 'Backgrounds Supply', url: 'https://backgrounds.supply/', note: '직접 만들거나 AI로 만든 배경·월페이퍼·그라디언트 모음' },
     ]},
   ]},
   { id: 'tech', title: '기술', groups: [
@@ -312,6 +318,7 @@ const REFS = [
       { name: 'Anthropic Skills', url: 'https://github.com/anthropics/skills', note: 'Anthropic 공식 스킬 예시 모음 · Word·PDF·PPT·엑셀 문서 스킬, 프론트엔드 디자인, 스킬 만들기(skill-creator) 등 · 내 스킬을 만들 때 참고 · /plugin marketplace add anthropics/skills' },
       { name: 'Superpowers', url: 'https://github.com/obra/superpowers', note: '설계→계획→테스트→리뷰 순서를 지키게 하는 스킬 모음, 단계별 정리는 AI 개발 흐름 메뉴 · /plugin install superpowers@claude-plugins-official' },
       { name: 'hallmark', url: 'https://github.com/Nutlope/hallmark', note: 'AI가 만든 화면의 뻔하고 어설픈 디자인을 줄이는 스킬' },
+      { name: 'scroll-craft', url: 'https://github.com/nateherkai/scroll-craft', note: '스크롤에 따라 움직이는 몰입형 웹사이트를 만드는 스킬 · 연출과 함께 글자 대비·모바일 줄바꿈 같은 기본 품질까지 점검, 실제 브라우저 화면으로 확인 · /plugin marketplace add nateherkai/scroll-craft · MIT' },
       { name: 'oil-ui', url: 'https://github.com/oil-oil/oil-ui', note: 'UI 디자인 스킬 · 서로 확실히 다른 디자인 방향 3개를 비교 페이지로 보여 주고, 실제 브라우저 화면을 찍어 보며 다듬음 · 작업 예시 갤러리 ui.oiloil.org · npx skills add oil-oil/oil-ui · MIT' },
       { name: 'graphify', url: 'https://github.com/Graphify-Labs/graphify', note: '코드·문서·PDF·이미지까지 프로젝트 전체를 클릭해서 보는 지식 그래프(graph.html)로 만듦 · 코드 매핑은 로컬에서 무료, 문서·이미지 분석은 AI 모델 사용 · /graphify .' },
       { name: 'humanizer', url: 'https://github.com/blader/humanizer', note: '글에서 AI 특유의 말투를 찾아 고치는 스킬 · 영어 중심' },
